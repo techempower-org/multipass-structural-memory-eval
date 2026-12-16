@@ -29,6 +29,17 @@ Usage::
         --model qwen3:4b --ollama-url http://127.0.0.1:11434 \\
         --out-dir baselines/cat9_local_cohort_2026-12-16
 
+Chunked (each call short, so a shared host's other jobs can get in between)::
+
+    python scripts/cat9_local_cohort.py <same args> --arm closed-book --range 0:22
+    python scripts/cat9_local_cohort.py <same args> --arm flat --range 22:44
+    ...
+    python scripts/cat9_local_cohort.py <same args> --merge
+
+A chunk writes ``<out-dir>/chunks/<arm>__<start>-<end>.json`` atomically;
+an existing chunk file is the resume marker and the call is skipped.
+``--merge`` refuses when any arm's chunks leave a gap or overlap.
+
 System spec: ``NAME=KIND:PATH[:COLLECTION]`` with KIND one of ``flat``,
 ``mempalace``, ``longhand`` (PATH = the longhand binary; COLLECTION unused)
 or ``mcp-memory-service`` (everything after the first colon is the local
@@ -157,38 +168,116 @@ def _mean(xs: list[float]) -> float | None:
     return round(sum(xs) / len(xs), 4) if xs else None
 
 
-def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-    )
-    ap.add_argument("--questions", required=True)
-    ap.add_argument("--system", action="append", required=True, help="NAME=KIND:PATH[:COLLECTION]")
-    ap.add_argument("--model", required=True)
-    ap.add_argument("--ollama-url", default="http://127.0.0.1:11434")
-    ap.add_argument("--n-results", type=int, default=5)
-    ap.add_argument("--max-chars", type=int, default=4000)
-    ap.add_argument("--max-turns", type=int, default=4)
-    ap.add_argument("--limit", type=int, default=0, help="first N questions only (smoke runs)")
-    ap.add_argument("--out-dir", required=True)
-    ap.add_argument("--corpus-label", default="")
-    ap.add_argument(
-        "--note", action="append", default=[], help="free-text provenance line (repeatable)"
-    )
-    args = ap.parse_args(argv)
+def _chunk_name(arm: str, start: int, end: int) -> str:
+    return f"{arm}__{start:03d}-{end:03d}.json"
 
-    qdoc = yaml.safe_load(Path(args.questions).read_text(encoding="utf-8"))
-    questions = list(qdoc.get("questions") or [])
-    if args.limit:
-        questions = questions[: args.limit]
-    out_dir = Path(args.out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
 
+def _write_atomic(path: Path, obj: dict) -> None:
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(obj, indent=2) + "\n")
+    tmp.replace(path)  # the resume marker exists only once the chunk is whole
+
+
+def _closed_book_rows(client, model: str, questions: list[dict]) -> list[dict]:
+    rows = []
+    for q in questions:
+        t0 = time.perf_counter()
+        try:
+            ans, err = closed_book_answer(client, model, q["text"]), None
+        except Exception as exc:  # noqa: BLE001
+            ans, err = "", f"{type(exc).__name__}: {exc}"
+        rows.append(
+            {
+                "id": q["id"],
+                "sme_category": q.get("sme_category"),
+                "reply_recall": round(substring_recall(ans, q.get("expected_sources") or []), 4),
+                "answer": ans,
+                "error": err,
+                "seconds": round(time.perf_counter() - t0, 2),
+            }
+        )
+    return rows
+
+
+def _system_rows(adapter, client, args, questions: list[dict]) -> list[dict]:
+    direct = []
+    for q in questions:
+        r = adapter.query(q["text"], n_results=args.n_results)
+        ctx = (r.context_string or "")[: args.max_chars]
+        direct.append(
+            {
+                "recall": round(substring_recall(ctx, q.get("expected_sources") or []), 4),
+                "error": r.error,
+            }
+        )
+    tool = search_descriptor(adapter, n_results=args.n_results, max_chars=args.max_chars)
+    runner = OllamaRunner(
+        model=args.model,
+        invocation_mode="auto",
+        max_turns=args.max_turns,
+        base_url=args.ollama_url,
+        system=COHORT_SYSTEM_PROMPT,
+        client=client,
+    )
+    traces: dict[str, dict] = {}
+
+    def driver(text: str):
+        t0 = time.perf_counter()
+        trace = runner.run(text, [tool])
+        traces[text] = {
+            "seconds": round(time.perf_counter() - t0, 2),
+            "queries": [c.arguments.get("query") for c in trace.tool_calls_attempted],
+            "failed_calls": sum(1 for c in trace.tool_calls_attempted if not c.succeeded),
+        }
+        return trace_to_outcome(trace)
+
+    res = run_cat9a(questions, driver, orchestrator=f"ollama:{args.model}")
+    rows = []
+    for q, rd, d in zip(questions, res.readings, direct):
+        rows.append(
+            {
+                "id": rd.question_id,
+                "sme_category": q.get("sme_category"),
+                "tool_calls": rd.outcome.tool_calls,
+                "invoked": rd.outcome.invoked,
+                "retrieved_recall": round(rd.recall, 4),
+                "reply_recall": round(substring_recall(rd.outcome.answer, rd.expected_sources), 4),
+                "direct_recall": d["recall"],
+                "direct_error": d["error"],
+                "error": rd.outcome.error,
+                **traces.get(q["text"], {}),
+            }
+        )
+    return rows
+
+
+def _systems_by_name(specs: list[str]) -> dict[str, tuple[str, str, str]]:
+    out = {}
+    for spec in specs:
+        name, kind, path, collection = _parse_system(spec)
+        out[name] = (kind, path, collection)
+    return out
+
+
+def run_chunk(args, qdoc: dict, questions: list[dict], arm: str, start: int, end: int) -> Path:
+    """One arm over questions[start:end] → <chunk-dir>/<arm>__<start>-<end>.json.
+
+    9b runs once per system, in the chunk that starts at 0. An existing chunk
+    file is the resume marker: the chunk is skipped.
+    """
+    chunk_dir = Path(args.out_dir) / "chunks"
+    chunk_dir.mkdir(parents=True, exist_ok=True)
+    path = chunk_dir / _chunk_name(arm, start, end)
+    if path.exists():
+        print(f"skip {path.name}: already done", flush=True)
+        return path
     options = {"temperature": 0, "seed": 42, "num_predict": 256}
     client = DeterministicOllamaClient(args.ollama_url, options=options, think=False)
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    t0 = time.perf_counter()
     common = {
         "corpus": args.corpus_label or qdoc.get("version"),
-        "questions_file": args.questions,
+        "questions_file": args.questions_label or args.questions,
         "question_count": len(questions),
         "model": args.model,
         "model_digest": _model_digest(args.ollama_url, args.model),
@@ -203,129 +292,119 @@ def main(argv: list[str] | None = None) -> int:
         "max_turns": args.max_turns,
         "versions": _versions(args.ollama_url),
         "notes": args.note,
-        "started_utc": started,
     }
-
-    # Closed-book control: once, independent of any memory system.
-    cb_rows = []
-    for q in questions:
-        t0 = time.perf_counter()
+    part = questions[start:end]
+    chunk: dict = {"arm": arm, "range": [start, end], "common": common, "started_utc": started}
+    if arm == "closed-book":
+        chunk["rows"] = _closed_book_rows(client, args.model, part)
+    else:
+        systems = _systems_by_name(args.system)
+        if arm not in systems:
+            raise SystemExit(f"--arm {arm!r} is not a --system name ({', '.join(systems)})")
+        kind, spath, collection = systems[arm]
+        adapter = _open_adapter(kind, spath, collection, args.n_results)
         try:
-            ans, err = closed_book_answer(client, args.model, q["text"]), None
-        except Exception as exc:  # noqa: BLE001
-            ans, err = "", f"{type(exc).__name__}: {exc}"
-        cb_rows.append(
-            {
-                "id": q["id"],
-                "sme_category": q.get("sme_category"),
-                "reply_recall": round(substring_recall(ans, q.get("expected_sources") or []), 4),
-                "answer": ans,
-                "error": err,
-                "seconds": round(time.perf_counter() - t0, 2),
-            }
+            chunk["kind"] = kind
+            if start == 0:
+                chunk["cat9b"] = _cat9b_dict(run_cat9b(adapter))
+            chunk["rows"] = _system_rows(adapter, client, args, part)
+        finally:
+            adapter.close()
+    chunk["model_requests"] = client.requests
+    chunk["seconds"] = round(time.perf_counter() - t0, 1)
+    chunk["finished_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    _write_atomic(path, chunk)
+    errs = sum(1 for r in chunk["rows"] if r.get("error") or r.get("direct_error"))
+    print(
+        f"{path.name}: {len(chunk['rows'])} rows, {errs} error rows, {chunk['seconds']} s",
+        flush=True,
+    )
+    return path
+
+
+def merge(args, n_questions: int) -> int:
+    """Chunks → closed_book.json, <system>.json and summary.json. Refuses on a gap."""
+    out_dir = Path(args.out_dir)
+    chunk_dir = out_dir / "chunks"
+    arms = ["closed-book", *_systems_by_name(args.system)]
+    merged: dict[str, dict] = {}
+    for arm in arms:
+        chunks = sorted(
+            (json.loads(p.read_text()) for p in chunk_dir.glob(f"{arm}__*.json")),
+            key=lambda c: c["range"][0],
         )
+        pos = 0
+        for c in chunks:
+            if c["range"][0] != pos:
+                print(f"REFUSE: {arm} has a gap or overlap at question {pos}", file=sys.stderr)
+                return 3
+            pos = c["range"][1]
+        if pos != n_questions or not chunks:
+            print(f"REFUSE: {arm} covers 0..{pos} of {n_questions}", file=sys.stderr)
+            return 3
+        merged[arm] = {
+            "common": chunks[0]["common"],
+            "kind": chunks[0].get("kind"),
+            "cat9b": chunks[0].get("cat9b"),
+            "rows": [r for c in chunks for r in c["rows"]],
+            "chunks": [
+                {
+                    k: c[k]
+                    for k in ("range", "started_utc", "finished_utc", "seconds", "model_requests")
+                }
+                for c in chunks
+            ],
+            "model_requests": sum(c["model_requests"] for c in chunks),
+        }
+    cb = merged.pop("closed-book")
     closed_book = {
-        **common,
+        **cb["common"],
         "arm": "closed-book",
         "system_prompt": CLOSED_BOOK_SYSTEM_PROMPT,
-        "mean_reply_recall": _mean([r["reply_recall"] for r in cb_rows]),
-        "errors": sum(1 for r in cb_rows if r["error"]),
-        "rows": cb_rows,
+        "mean_reply_recall": _mean([r["reply_recall"] for r in cb["rows"]]),
+        "errors": sum(1 for r in cb["rows"] if r["error"]),
+        "chunks": cb["chunks"],
+        "rows": cb["rows"],
     }
-    (out_dir / "closed_book.json").write_text(json.dumps(closed_book, indent=2) + "\n")
-    print(f"closed-book: mean reply recall {closed_book['mean_reply_recall']}", flush=True)
-
+    _write_atomic(out_dir / "closed_book.json", closed_book)
     summary = {
-        "common": common,
+        "common": cb["common"],
         "closed_book_mean_reply_recall": closed_book["mean_reply_recall"],
         "systems": [],
+        "model_requests": cb["model_requests"],
     }
-    for spec in args.system:
-        name, kind, path, collection = _parse_system(spec)
-        adapter = _open_adapter(kind, path, collection, args.n_results)
-
-        nineb = _cat9b_dict(run_cat9b(adapter))
-
-        direct = []
-        for q in questions:
-            r = adapter.query(q["text"], n_results=args.n_results)
-            ctx = (r.context_string or "")[: args.max_chars]
-            direct.append(
-                {
-                    "id": q["id"],
-                    "recall": round(substring_recall(ctx, q.get("expected_sources") or []), 4),
-                    "error": r.error,
-                }
-            )
-
-        tool = search_descriptor(adapter, n_results=args.n_results, max_chars=args.max_chars)
-        runner = OllamaRunner(
-            model=args.model,
-            invocation_mode="auto",
-            max_turns=args.max_turns,
-            base_url=args.ollama_url,
-            system=COHORT_SYSTEM_PROMPT,
-            client=client,
-        )
-        traces: dict[str, dict] = {}
-
-        def driver(text: str, _runner=runner, _tool=tool, _traces=traces):
-            t0 = time.perf_counter()
-            trace = _runner.run(text, [_tool])
-            _traces[text] = {
-                "seconds": round(time.perf_counter() - t0, 2),
-                "queries": [c.arguments.get("query") for c in trace.tool_calls_attempted],
-                "failed_calls": sum(1 for c in trace.tool_calls_attempted if not c.succeeded),
-            }
-            return trace_to_outcome(trace)
-
-        res = run_cat9a(questions, driver, orchestrator=f"ollama:{args.model}")
-        rows = []
-        for q, rd, d in zip(questions, res.readings, direct):
-            extra = traces.get(q["text"], {})
-            rows.append(
-                {
-                    "id": rd.question_id,
-                    "sme_category": q.get("sme_category"),
-                    "tool_calls": rd.outcome.tool_calls,
-                    "invoked": rd.outcome.invoked,
-                    "retrieved_recall": round(rd.recall, 4),
-                    "reply_recall": round(
-                        substring_recall(rd.outcome.answer, rd.expected_sources), 4
-                    ),
-                    "direct_recall": d["recall"],
-                    "direct_error": d["error"],
-                    "error": rd.outcome.error,
-                    **extra,
-                }
-            )
-        reading = {
-            **common,
-            "system": name,
-            "kind": kind,
-            "cat9b": nineb,
-            "direct": {
-                "mean_recall": _mean([d["recall"] for d in direct]),
-                "errors": sum(1 for d in direct if d["error"]),
-            },
-            "cat9a": {
-                "invocation_rate": res.invocation_rate,
-                "invoked": res.invoked_questions,
-                "errored": res.errored_questions,
-                "mean_tool_calls": _mean([r["tool_calls"] for r in rows]),
-                "mean_retrieved_recall": _mean([r["retrieved_recall"] for r in rows]),
-                "mean_reply_recall": _mean([r["reply_recall"] for r in rows]),
-            },
-            "rows": rows,
-            "finished_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    for name, m in merged.items():
+        rows = m["rows"]
+        n = len(rows)
+        cat9a = {
+            "invocation_rate": sum(1 for r in rows if r["invoked"]) / n,
+            "invoked": sum(1 for r in rows if r["invoked"]),
+            "errored": sum(1 for r in rows if r["error"]),
+            "mean_tool_calls": _mean([r["tool_calls"] for r in rows]),
+            "mean_retrieved_recall": _mean([r["retrieved_recall"] for r in rows]),
+            "mean_reply_recall": _mean([r["reply_recall"] for r in rows]),
         }
-        (out_dir / f"{name}.json").write_text(json.dumps(reading, indent=2) + "\n")
+        reading = {
+            **m["common"],
+            "system": name,
+            "kind": m["kind"],
+            "cat9b": m["cat9b"],
+            "direct": {
+                "mean_recall": _mean([r["direct_recall"] for r in rows]),
+                "errors": sum(1 for r in rows if r["direct_error"]),
+            },
+            "cat9a": cat9a,
+            "chunks": m["chunks"],
+            "rows": rows,
+        }
+        _write_atomic(out_dir / f"{name}.json", reading)
+        nineb = m["cat9b"] or {}
         summary["systems"].append(
             {
                 "system": name,
-                "kind": kind,
+                "kind": m["kind"],
                 "cat9b": {
-                    k: nineb[k]
+                    k: nineb.get(k)
                     for k in (
                         "empty_manifest",
                         "total_probes",
@@ -334,20 +413,63 @@ def main(argv: list[str] | None = None) -> int:
                     )
                 },
                 "direct_mean_recall": reading["direct"]["mean_recall"],
-                **reading["cat9a"],
+                **cat9a,
             }
         )
+        summary["model_requests"] += m["model_requests"]
         print(
-            f"{name}: 9b {nineb['successful_probes']}/{nineb['total_probes']} · direct "
-            f"{reading['direct']['mean_recall']} · 9a inv {res.invocation_rate} · retrieved "
-            f"{reading['cat9a']['mean_retrieved_recall']} · reply {reading['cat9a']['mean_reply_recall']}",
+            f"{name}: n={n} · direct {reading['direct']['mean_recall']} · 9a inv "
+            f"{cat9a['invocation_rate']} · retrieved {cat9a['mean_retrieved_recall']} · reply "
+            f"{cat9a['mean_reply_recall']}",
             flush=True,
         )
-
-    summary["model_requests"] = client.requests
-    summary["finished_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    print(f"closed-book: n={len(cb['rows'])} · reply {closed_book['mean_reply_recall']}")
+    _write_atomic(out_dir / "summary.json", summary)
     return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument("--questions", required=True)
+    ap.add_argument("--questions-label", default="", help="path recorded in the results")
+    ap.add_argument("--system", action="append", required=True, help="NAME=KIND:PATH[:COLLECTION]")
+    ap.add_argument("--model", required=True)
+    ap.add_argument("--ollama-url", default="http://127.0.0.1:11434")
+    ap.add_argument("--n-results", type=int, default=5)
+    ap.add_argument("--max-chars", type=int, default=4000)
+    ap.add_argument("--max-turns", type=int, default=4)
+    ap.add_argument("--limit", type=int, default=0, help="first N questions only (smoke runs)")
+    ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--corpus-label", default="")
+    ap.add_argument(
+        "--note", action="append", default=[], help="free-text provenance line (repeatable)"
+    )
+    ap.add_argument("--arm", help="run one chunk: 'closed-book' or a --system NAME")
+    ap.add_argument("--range", help="the chunk's questions, START:END (with --arm)")
+    ap.add_argument("--merge", action="store_true", help="combine finished chunks; no model calls")
+    args = ap.parse_args(argv)
+
+    qdoc = yaml.safe_load(Path(args.questions).read_text(encoding="utf-8"))
+    questions = list(qdoc.get("questions") or [])
+    if args.limit:
+        questions = questions[: args.limit]
+
+    if args.merge:
+        return merge(args, len(questions))
+    if args.arm:
+        if not args.range or ":" not in args.range:
+            raise SystemExit("--arm needs --range START:END")
+        a, b = (int(x) for x in args.range.split(":", 1))
+        if not 0 <= a < b <= len(questions):
+            raise SystemExit(f"--range {args.range} is outside 0:{len(questions)}")
+        run_chunk(args, qdoc, questions, args.arm, a, b)
+        return 0
+    # Everything in one process (a small corpus or a smoke run): one chunk per arm.
+    for arm in ["closed-book", *_systems_by_name(args.system)]:
+        run_chunk(args, qdoc, questions, arm, 0, len(questions))
+    return merge(args, len(questions))
 
 
 if __name__ == "__main__":

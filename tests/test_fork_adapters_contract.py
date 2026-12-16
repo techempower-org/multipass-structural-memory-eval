@@ -188,6 +188,17 @@ def _mem0_factory(tmp_path: Path) -> SMEAdapter:
     return Mem0Adapter(memory=_StubMemory())
 
 
+def _mcp_memory_service_factory(tmp_path: Path) -> SMEAdapter:
+    """McpMemoryServiceAdapter against an unreachable URL.
+
+    Constructs without connecting; query() and the probes degrade to
+    error-bearing results with no server, get_graph_snapshot is ([], []),
+    ingest_corpus raises NotImplementedError (Mode B)."""
+    from sme.adapters.mcp_memory_service import McpMemoryServiceAdapter
+
+    return McpMemoryServiceAdapter(api_url="http://127.0.0.1:0", timeout_s=0.5)
+
+
 # Register fork-only adapters here. Keep IDs stable — they show in
 # pytest output (e.g. ``test_query_returns_QueryResult[rlm]``).
 ADAPTER_FACTORIES: dict[str, AdapterFactory] = {
@@ -200,6 +211,7 @@ ADAPTER_FACTORIES: dict[str, AdapterFactory] = {
     "mem0": _mem0_factory,
     "mempalace_server": _mempalace_server_factory,
     "engram": _engram_factory,
+    "mcp_memory_service": _mcp_memory_service_factory,
 }
 
 

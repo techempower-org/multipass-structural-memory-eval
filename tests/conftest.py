@@ -37,14 +37,32 @@ if "rlm" not in sys.modules:
 # test-isolation.md). A test escapes the guard only by being marked `slow`
 # (live-API calibration tests, deselected by default in pyproject addopts and
 # run deliberately with `pytest -m slow`) or by the operator exporting
-# SME_ALLOW_NETWORK=1 for the env-gated live smoke tests.
+# SME_ALLOW_NETWORK=1 for the env-gated live smoke tests. That variable turns
+# the guard off for the WHOLE run, every test included (an operator's choice,
+# never set by the suite). Tests marked `live` are not deselected: they run
+# under the guard like any other.
+#
+# Limits (fork, 2026-12-16): the socket guard covers this process only. A child
+# process gets the key-free environment and a PATH whose `secret-tool` is a
+# stub that prints nothing and exits 1, but a child that opens its own socket,
+# or runs secret-tool by absolute path, is not stopped here.
 
 _LLM_KEY_VARS = ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "OPENROUTER_API_KEY")
 _LOOPBACK = {"127.0.0.1", "::1", "localhost"}
 
 
+@pytest.fixture(scope="session")
+def _secret_tool_stub_dir(tmp_path_factory):
+    d = tmp_path_factory.mktemp("isolation") / "sme-test-stub"
+    d.mkdir()
+    stub = d / "secret-tool"
+    stub.write_text("#!/bin/sh\nexit 1\n")
+    stub.chmod(0o755)
+    return d
+
+
 @pytest.fixture(autouse=True)
-def _block_live_credentials_and_network(request, monkeypatch):
+def _block_live_credentials_and_network(request, monkeypatch, _secret_tool_stub_dir):
     if request.node.get_closest_marker("slow"):
         return  # explicitly opted in to live calls
     if os.environ.get("SME_ALLOW_NETWORK") == "1":
@@ -67,16 +85,34 @@ def _block_live_credentials_and_network(request, monkeypatch):
         return real_run(cmd, *args, **kwargs)
 
     monkeypatch.setattr(subprocess, "run", guarded_run)
+    # ...and a child process (a shell, a child interpreter, Popen) finds only the stub.
+    monkeypatch.setenv("PATH", str(_secret_tool_stub_dir) + os.pathsep + os.environ.get("PATH", ""))
 
-    # 3. No outbound connections except loopback (fake local servers are fine).
-    real_connect = socket.socket.connect
-
-    def guarded_connect(self, address):
+    # 3. No outbound connections except loopback (fake local servers are fine):
+    #    connect, connect_ex, and sendto with or without flags (UDP).
+    def _check(address):
         if isinstance(address, tuple) and address and address[0] not in _LOOPBACK:
             raise OSError(f"network blocked under test: {address[0]}")
+
+    real_connect = socket.socket.connect
+    real_connect_ex = socket.socket.connect_ex
+    real_sendto = socket.socket.sendto
+
+    def guarded_connect(self, address):
+        _check(address)
         return real_connect(self, address)
 
+    def guarded_connect_ex(self, address):
+        _check(address)
+        return real_connect_ex(self, address)
+
+    def guarded_sendto(self, data, *rest):
+        _check(rest[-1] if rest else None)
+        return real_sendto(self, data, *rest)
+
     monkeypatch.setattr(socket.socket, "connect", guarded_connect)
+    monkeypatch.setattr(socket.socket, "connect_ex", guarded_connect_ex)
+    monkeypatch.setattr(socket.socket, "sendto", guarded_sendto)
 
 
 @pytest.fixture

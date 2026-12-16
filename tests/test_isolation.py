@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import socket
+import subprocess
 
 import pytest
 
@@ -42,3 +43,46 @@ def test_outbound_connection_is_blocked():
             s.connect(("192.0.2.1", 443))  # TEST-NET-1, never routable
     finally:
         s.close()
+
+
+def test_connect_ex_is_blocked():
+    # connect_ex() returns an errno instead of raising, and is a separate method from connect().
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        with pytest.raises(OSError, match="network blocked"):
+            s.connect_ex(("192.0.2.1", 443))
+    finally:
+        s.close()
+
+
+def test_udp_sendto_is_blocked():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        with pytest.raises(OSError, match="network blocked"):
+            s.sendto(b"x", ("192.0.2.1", 53))
+        with pytest.raises(OSError, match="network blocked"):
+            s.sendto(b"x", 0, ("192.0.2.1", 53))
+    finally:
+        s.close()
+
+
+def test_loopback_is_still_allowed():
+    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(1)
+    c = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        assert c.connect_ex(srv.getsockname()) == 0
+    finally:
+        c.close()
+        srv.close()
+
+
+def test_a_child_process_finds_only_the_secret_tool_stub():
+    # A shell or child interpreter does not see the in-process subprocess.run patch; PATH is what it inherits.
+    r = subprocess.run(["sh", "-c", "command -v secret-tool; secret-tool lookup service openai"],
+                       capture_output=True, text=True, check=False)
+    lines = r.stdout.splitlines()
+    assert lines and lines[0].endswith("sme-test-stub/secret-tool"), r.stdout
+    assert lines[1:] == []  # the stub prints nothing
+    assert r.returncode != 0

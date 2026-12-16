@@ -111,8 +111,9 @@ Repository = "https://github.com/M0nkeyFl0wer/multipass-structural-memory-eval"
 Issues = "https://github.com/M0nkeyFl0wer/multipass-structural-memory-eval/issues"
 
 [tool.pytest.ini_options]
-# Live-API tests never run by default (they cost money and, without a key,
-# silently skip). Run them deliberately with: pytest -m slow
+# Tests marked `slow` (live LLM APIs) never run by default: they cost money and,
+# without a key, silently skip. Run them deliberately with: pytest -m slow
+# Tests marked `live` still run by default, under tests/conftest.py's isolation guard.
 addopts = "-m 'not slow'"
 markers = [
     "live: drives a real external/optional dependency end-to-end (deselect with -m 'not live')",

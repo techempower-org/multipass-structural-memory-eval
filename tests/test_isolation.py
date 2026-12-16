@@ -66,6 +66,28 @@ def test_udp_sendto_is_blocked():
         s.close()
 
 
+@pytest.mark.skipif(not hasattr(socket.socket, "sendmsg"), reason="no sendmsg on this platform")
+def test_udp_sendmsg_with_an_address_is_blocked():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        with pytest.raises(OSError, match="network blocked"):
+            s.sendmsg([b"x"], [], 0, ("192.0.2.1", 53))
+    finally:
+        s.close()
+
+
+def test_an_empty_path_gets_only_the_stub():
+    # The guard's own PATH builder (imported here, not at module level, so the rest of the file runs without it).
+    from tests.conftest import _guarded_path
+
+    assert _guarded_path("/stub", "") == "/stub"  # never "/stub:" (an empty entry is the current directory)
+    assert _guarded_path("/stub", "/usr/bin") == "/stub" + os.pathsep + "/usr/bin"
+
+
+def test_the_guarded_path_has_no_empty_entry():
+    assert "" not in os.environ["PATH"].split(os.pathsep)
+
+
 def test_loopback_is_still_allowed():
     srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     srv.bind(("127.0.0.1", 0))
@@ -80,7 +102,7 @@ def test_loopback_is_still_allowed():
 
 def test_a_child_process_finds_only_the_secret_tool_stub():
     # A shell or child interpreter does not see the in-process subprocess.run patch; PATH is what it inherits.
-    r = subprocess.run(["sh", "-c", "command -v secret-tool; secret-tool lookup service openai"],
+    r = subprocess.run(["/bin/sh", "-c", "command -v secret-tool; secret-tool lookup service openai"],
                        capture_output=True, text=True, check=False)
     lines = r.stdout.splitlines()
     assert lines and lines[0].endswith("sme-test-stub/secret-tool"), r.stdout

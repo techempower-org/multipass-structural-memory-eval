@@ -51,6 +51,12 @@ _LLM_KEY_VARS = ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "OPENROUTER_API_KEY")
 _LOOPBACK = {"127.0.0.1", "::1", "localhost"}
 
 
+def _guarded_path(stub_dir, old_path: str) -> str:
+    """The stub dir first, then the old PATH; an empty old PATH is not appended (a trailing separator would add
+    the current directory to the search)."""
+    return os.pathsep.join(p for p in (str(stub_dir), old_path) if p)
+
+
 @pytest.fixture(scope="session")
 def _secret_tool_stub_dir(tmp_path_factory):
     d = tmp_path_factory.mktemp("isolation") / "sme-test-stub"
@@ -86,10 +92,11 @@ def _block_live_credentials_and_network(request, monkeypatch, _secret_tool_stub_
 
     monkeypatch.setattr(subprocess, "run", guarded_run)
     # ...and a child process (a shell, a child interpreter, Popen) finds only the stub.
-    monkeypatch.setenv("PATH", str(_secret_tool_stub_dir) + os.pathsep + os.environ.get("PATH", ""))
+    monkeypatch.setenv("PATH", _guarded_path(_secret_tool_stub_dir, os.environ.get("PATH", "")))
 
     # 3. No outbound connections except loopback (fake local servers are fine):
-    #    connect, connect_ex, and sendto with or without flags (UDP).
+    #    connect, connect_ex, sendto with or without flags (UDP), and sendmsg
+    #    with an address (where the platform has it).
     def _check(address):
         if isinstance(address, tuple) and address and address[0] not in _LOOPBACK:
             raise OSError(f"network blocked under test: {address[0]}")
@@ -113,6 +120,16 @@ def _block_live_credentials_and_network(request, monkeypatch, _secret_tool_stub_
     monkeypatch.setattr(socket.socket, "connect", guarded_connect)
     monkeypatch.setattr(socket.socket, "connect_ex", guarded_connect_ex)
     monkeypatch.setattr(socket.socket, "sendto", guarded_sendto)
+
+    if hasattr(socket.socket, "sendmsg"):
+        real_sendmsg = socket.socket.sendmsg
+
+        def guarded_sendmsg(self, buffers, *rest):
+            # sendmsg(buffers[, ancdata[, flags[, address]]]): only the 4th argument is an address.
+            _check(rest[2] if len(rest) >= 3 else None)
+            return real_sendmsg(self, buffers, *rest)
+
+        monkeypatch.setattr(socket.socket, "sendmsg", guarded_sendmsg)
 
 
 @pytest.fixture

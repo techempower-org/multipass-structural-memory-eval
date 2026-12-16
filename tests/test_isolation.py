@@ -15,6 +15,12 @@ import pytest
 from sme.eval.judge_base import RubricJudge
 from sme.eval.llm_clients import load_api_key
 
+# SME_ALLOW_NETWORK=1 turns the guard off for the whole run (an operator's choice); these assertions are about the
+# guard, so they skip then instead of failing.
+pytestmark = pytest.mark.skipif(
+    os.environ.get("SME_ALLOW_NETWORK") == "1", reason="SME_ALLOW_NETWORK=1: the isolation guard is off by request"
+)
+
 
 def test_no_llm_key_in_environment():
     for var in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "OPENROUTER_API_KEY"):

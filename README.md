@@ -178,6 +178,8 @@ full argument.
   harness. Active development; this is where near-term SME findings
   land.
 
+- **[`docs/research/cat9-cohort-comparison.md`](docs/research/cat9-cohort-comparison.md) — Cat 9 local cohort:** four local memory systems, one corpus, one local model; method first.
+
 - **[`docs/industry_standards_integration.md`](docs/industry_standards_integration.md)
   — integration audit.** Survey of where SME rolls its own vs. where
   battle-tested standards exist (SHACL, PROV-O, OpenLineage, B-Cubed,

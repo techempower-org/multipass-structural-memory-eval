@@ -1,0 +1,111 @@
+{
+  "common": {
+    "corpus": "good-dog-corpus-v0.2-fixed",
+    "questions_file": "sme/corpora/good-dog-corpus/questions.yaml",
+    "question_count": 66,
+    "model": "llama3.2:3b",
+    "model_digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+    "decoding": {
+      "temperature": 0,
+      "seed": 42,
+      "num_predict": 256,
+      "think": false
+    },
+    "tool": {
+      "name": "memory_search",
+      "description": "Search the memory store for passages related to a query. Returns the retrieved text. Use it to ground factual claims before answering.",
+      "n_results": 5,
+      "max_chars": 4000
+    },
+    "system_prompt": "Answer the user's question. A memory_search tool is available; use it when the question needs information you don't already know, and ground your answer in what it returns. If you don't need it, just answer. Keep the answer short.",
+    "max_turns": 4,
+    "versions": {
+      "python": "3.12.3",
+      "chromadb": "1.5.9",
+      "mempalace": "3.11.0",
+      "onnxruntime": "1.32.0",
+      "numpy": "2.5.5",
+      "ollama": "0.30.6"
+    },
+    "notes": [
+      "sme-eval code: techempower-org/multipass-structural-memory-eval 1383781",
+      "mempalace: techempower-org/mempalace 37ad9a242b8c379fa5cbb28b79da86762f662333 (chroma backend, init --no-llm, mine --mode projects)",
+      "longhand 1.3.2 wheel sha256 75456d0b182aa9883c17ff2595f270b8485b29721d77202888edb5a9a6a54c87 (github.com/Wynelson94/longhand); tokenizers pinned 0.23.3",
+      "mcp-memory-service 13.4.0 wheel sha256 fc8dd632fee01099bee2934c97f3435a33908069059349db5194b23b61a3f29a (github.com/doobidoo/mcp-memory-service) [sqlite] extra; tokenizers pinned 0.23.3",
+      "embedding: all-MiniLM-L6-v2 ONNX (Chroma's onnx.tar.gz) for all four systems",
+      "onnxruntime 1.32.0 1DS telemetry off: ORT_DISABLE_TELEMETRY=1 in every process; connect() traced with strace -f"
+    ]
+  },
+  "closed_book_mean_reply_recall": 0.2702,
+  "systems": [
+    {
+      "system": "flat",
+      "kind": "flat",
+      "cat9b": {
+        "empty_manifest": true,
+        "total_probes": 0,
+        "successful_probes": 0,
+        "call_through_rate": null
+      },
+      "direct_mean_recall": 0.7829,
+      "invocation_rate": 1.0,
+      "invoked": 66,
+      "errored": 0,
+      "mean_tool_calls": 1.0,
+      "mean_retrieved_recall": 0.7392,
+      "mean_reply_recall": 0.5074
+    },
+    {
+      "system": "mempalace",
+      "kind": "mempalace",
+      "cat9b": {
+        "empty_manifest": false,
+        "total_probes": 3,
+        "successful_probes": 3,
+        "call_through_rate": 1.0
+      },
+      "direct_mean_recall": 0.7218,
+      "invocation_rate": 1.0,
+      "invoked": 66,
+      "errored": 0,
+      "mean_tool_calls": 1.0,
+      "mean_retrieved_recall": 0.6674,
+      "mean_reply_recall": 0.4887
+    },
+    {
+      "system": "longhand",
+      "kind": "longhand",
+      "cat9b": {
+        "empty_manifest": false,
+        "total_probes": 1,
+        "successful_probes": 1,
+        "call_through_rate": 1.0
+      },
+      "direct_mean_recall": 0.8253,
+      "invocation_rate": 1.0,
+      "invoked": 66,
+      "errored": 0,
+      "mean_tool_calls": 1.0,
+      "mean_retrieved_recall": 0.8069,
+      "mean_reply_recall": 0.5232
+    },
+    {
+      "system": "mcp-memory-service",
+      "kind": "mcp-memory-service",
+      "cat9b": {
+        "empty_manifest": false,
+        "total_probes": 2,
+        "successful_probes": 2,
+        "call_through_rate": 1.0
+      },
+      "direct_mean_recall": 0.818,
+      "invocation_rate": 1.0,
+      "invoked": 66,
+      "errored": 0,
+      "mean_tool_calls": 1.0,
+      "mean_retrieved_recall": 0.7705,
+      "mean_reply_recall": 0.5446
+    }
+  ],
+  "model_requests": 594
+}

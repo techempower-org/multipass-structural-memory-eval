@@ -259,18 +259,54 @@ def _systems_by_name(specs: list[str]) -> dict[str, tuple[str, str, str]]:
     return out
 
 
+def chunk_complete(path: Path, questions: list[dict], start: int, end: int) -> tuple[bool, str]:
+    """Is ``path`` a finished chunk for questions[start:end]? (ok, reason).
+
+    Finished means: valid JSON, its ``range`` is [start, end], one row per
+    question with exactly the expected ids in order, a ``finished_utc``
+    completion marker, and no row with an error. Anything else is rerun.
+    """
+    try:
+        c = json.loads(path.read_text())
+    except (OSError, ValueError) as exc:
+        return False, f"unreadable ({type(exc).__name__})"
+    if not isinstance(c, dict) or c.get("range") != [start, end]:
+        return False, "wrong or missing range"
+    if not c.get("finished_utc"):
+        return False, "no completion marker"
+    rows = c.get("rows")
+    want = [q["id"] for q in questions[start:end]]
+    if not isinstance(rows, list) or [r.get("id") for r in rows] != want:
+        return (
+            False,
+            f"rows {len(rows) if isinstance(rows, list) else '?'} of {len(want)} or ids differ",
+        )
+    errs = sum(1 for r in rows if r.get("error") or r.get("direct_error"))
+    if errs:
+        return False, f"{errs} error rows"
+    return True, "complete"
+
+
 def run_chunk(args, qdoc: dict, questions: list[dict], arm: str, start: int, end: int) -> Path:
     """One arm over questions[start:end] → <chunk-dir>/<arm>__<start>-<end>.json.
 
-    9b runs once per system, in the chunk that starts at 0. An existing chunk
-    file is the resume marker: the chunk is skipped.
+    9b runs once per system, in the chunk that starts at 0. A COMPLETE chunk
+    file (``chunk_complete``) is the resume marker and the chunk is skipped;
+    an incomplete one is renamed aside (kept, never deleted) and the chunk runs.
     """
     chunk_dir = Path(args.out_dir) / "chunks"
     chunk_dir.mkdir(parents=True, exist_ok=True)
     path = chunk_dir / _chunk_name(arm, start, end)
     if path.exists():
-        print(f"skip {path.name}: already done", flush=True)
-        return path
+        ok, why = chunk_complete(path, questions, start, end)
+        if ok:
+            print(f"skip {path.name}: already done", flush=True)
+            return path
+        aside = path.with_name(path.name + f".incomplete-{int(time.time())}")
+        path.rename(aside)
+        print(
+            f"rerun {path.name}: existing file incomplete ({why}); kept as {aside.name}", flush=True
+        )
     options = {"temperature": 0, "seed": 42, "num_predict": 256}
     client = DeterministicOllamaClient(args.ollama_url, options=options, think=False)
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -449,6 +485,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--arm", help="run one chunk: 'closed-book' or a --system NAME")
     ap.add_argument("--range", help="the chunk's questions, START:END (with --arm)")
     ap.add_argument("--merge", action="store_true", help="combine finished chunks; no model calls")
+    ap.add_argument(
+        "--check-chunk",
+        action="store_true",
+        help="with --arm/--range: exit 0 if that chunk file is complete, 1 if not (runs nothing)",
+    )
     args = ap.parse_args(argv)
 
     qdoc = yaml.safe_load(Path(args.questions).read_text(encoding="utf-8"))
@@ -464,6 +505,11 @@ def main(argv: list[str] | None = None) -> int:
         a, b = (int(x) for x in args.range.split(":", 1))
         if not 0 <= a < b <= len(questions):
             raise SystemExit(f"--range {args.range} is outside 0:{len(questions)}")
+        if args.check_chunk:
+            path = Path(args.out_dir) / "chunks" / _chunk_name(args.arm, a, b)
+            ok, why = chunk_complete(path, questions, a, b) if path.exists() else (False, "missing")
+            print(f"{path.name}: {why}")
+            return 0 if ok else 1
         run_chunk(args, qdoc, questions, args.arm, a, b)
         return 0
     # Everything in one process (a small corpus or a smoke run): one chunk per arm.

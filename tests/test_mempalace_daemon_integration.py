@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 import os
 import urllib.error
+import urllib.parse
 import urllib.request
 
 import pytest
@@ -30,10 +31,26 @@ from sme.adapters.base import QueryResult
 from sme.adapters.mempalace_daemon import MemPalaceDaemonAdapter
 
 
-pytestmark = pytest.mark.skipif(
-    not (os.environ.get("PALACE_DAEMON_URL") and os.environ.get("PALACE_API_KEY")),
-    reason="needs a running palace-daemon; set PALACE_DAEMON_URL and PALACE_API_KEY to enable",
-)
+def _remote_without_opt_in() -> bool:
+    """A non-loopback daemon is network I/O, which the suite blocks unless SME_ALLOW_NETWORK=1 (tests/conftest.py).
+    The session-scoped `_daemon_health` probe runs BEFORE the function-scoped guard, so it is gated here instead."""
+    try:
+        host = urllib.parse.urlsplit(os.environ.get("PALACE_DAEMON_URL", "")).hostname or ""
+    except ValueError:  # a malformed URL (e.g. an unmatched "[") counts as remote, never as an import error
+        host = ""
+    return host not in {"127.0.0.1", "::1", "localhost"} and os.environ.get("SME_ALLOW_NETWORK") != "1"
+
+
+pytestmark = [
+    pytest.mark.skipif(
+        not (os.environ.get("PALACE_DAEMON_URL") and os.environ.get("PALACE_API_KEY")),
+        reason="needs a running palace-daemon; set PALACE_DAEMON_URL and PALACE_API_KEY to enable",
+    ),
+    pytest.mark.skipif(
+        _remote_without_opt_in(),
+        reason="PALACE_DAEMON_URL is not loopback; a remote daemon needs SME_ALLOW_NETWORK=1",
+    ),
+]
 
 
 def _probe_health(api_url: str, timeout: float = 5.0) -> tuple[bool, str]:

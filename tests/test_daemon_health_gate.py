@@ -97,3 +97,22 @@ def test_probe_graph_backend_transport_error_returns_none():
     with mock.patch("urllib.request.urlopen",
                     side_effect=urllib.error.URLError("refused")):
         assert _probe_graph_backend("http://daemon", "k") is None
+
+
+def test_a_remote_daemon_needs_the_network_opt_in(monkeypatch):
+    """The session-scoped health probe runs before the per-test network guard, so the module itself is skipped for a
+    non-loopback daemon unless SME_ALLOW_NETWORK=1 (imported here so the rest of this file runs without it)."""
+    from tests.test_mempalace_daemon_integration import _remote_without_opt_in
+
+    monkeypatch.delenv("SME_ALLOW_NETWORK", raising=False)
+    monkeypatch.setenv("PALACE_DAEMON_URL", "http://192.0.2.1:8085")
+    assert _remote_without_opt_in()
+    for url in ("http://127.0.0.1:8085", "http://localhost:8085", "http://[::1]:8085"):
+        monkeypatch.setenv("PALACE_DAEMON_URL", url)
+        assert not _remote_without_opt_in(), url
+    for url in ("http://[::1", "localhost:8085"):  # malformed, and no scheme: remote, never an exception
+        monkeypatch.setenv("PALACE_DAEMON_URL", url)
+        assert _remote_without_opt_in(), url
+    monkeypatch.setenv("PALACE_DAEMON_URL", "http://192.0.2.1:8085")
+    monkeypatch.setenv("SME_ALLOW_NETWORK", "1")
+    assert not _remote_without_opt_in()

@@ -52,9 +52,9 @@ _LOOPBACK = {"127.0.0.1", "::1", "localhost"}
 
 
 def _guarded_path(stub_dir, old_path: str) -> str:
-    """The stub dir first, then the old PATH; an empty old PATH is not appended (a trailing separator would add
-    the current directory to the search)."""
-    return os.pathsep.join(p for p in (str(stub_dir), old_path) if p)
+    """The stub dir first, then the old PATH's entries with every empty one dropped (an empty entry, leading,
+    trailing or doubled, searches the current directory)."""
+    return os.pathsep.join([str(stub_dir)] + [p for p in old_path.split(os.pathsep) if p])
 
 
 @pytest.fixture(scope="session")

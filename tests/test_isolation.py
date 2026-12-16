@@ -82,6 +82,11 @@ def test_an_empty_path_gets_only_the_stub():
 
     assert _guarded_path("/stub", "") == "/stub"  # never "/stub:" (an empty entry is the current directory)
     assert _guarded_path("/stub", "/usr/bin") == "/stub" + os.pathsep + "/usr/bin"
+    sep = os.pathsep
+    for old in (f"/usr/bin{sep}", f"{sep}/usr/bin", f"/usr/bin{sep}{sep}/bin", sep):
+        got = _guarded_path("/stub", old)
+        assert "" not in got.split(sep), (old, got)
+        assert got.startswith("/stub")
 
 
 def test_the_guarded_path_has_no_empty_entry():

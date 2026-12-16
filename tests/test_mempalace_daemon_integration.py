@@ -34,7 +34,10 @@ from sme.adapters.mempalace_daemon import MemPalaceDaemonAdapter
 def _remote_without_opt_in() -> bool:
     """A non-loopback daemon is network I/O, which the suite blocks unless SME_ALLOW_NETWORK=1 (tests/conftest.py).
     The session-scoped `_daemon_health` probe runs BEFORE the function-scoped guard, so it is gated here instead."""
-    host = urllib.parse.urlsplit(os.environ.get("PALACE_DAEMON_URL", "")).hostname or ""
+    try:
+        host = urllib.parse.urlsplit(os.environ.get("PALACE_DAEMON_URL", "")).hostname or ""
+    except ValueError:  # a malformed URL (e.g. an unmatched "[") counts as remote, never as an import error
+        host = ""
     return host not in {"127.0.0.1", "::1", "localhost"} and os.environ.get("SME_ALLOW_NETWORK") != "1"
 
 

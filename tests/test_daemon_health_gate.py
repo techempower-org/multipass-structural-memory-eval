@@ -110,6 +110,9 @@ def test_a_remote_daemon_needs_the_network_opt_in(monkeypatch):
     for url in ("http://127.0.0.1:8085", "http://localhost:8085", "http://[::1]:8085"):
         monkeypatch.setenv("PALACE_DAEMON_URL", url)
         assert not _remote_without_opt_in(), url
+    for url in ("http://[::1", "localhost:8085"):  # malformed, and no scheme: remote, never an exception
+        monkeypatch.setenv("PALACE_DAEMON_URL", url)
+        assert _remote_without_opt_in(), url
     monkeypatch.setenv("PALACE_DAEMON_URL", "http://192.0.2.1:8085")
     monkeypatch.setenv("SME_ALLOW_NETWORK", "1")
     assert not _remote_without_opt_in()

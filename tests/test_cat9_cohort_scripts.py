@@ -577,3 +577,46 @@ def test_merge_refuses_chunks_for_other_expected_sources(tmp_path, monkeypatch, 
     assert cohort.merge(_cb_args(tmp_path), {}, edited) == 3
     assert "made with other settings (questions_digest)" in capsys.readouterr().err
     assert not any(tmp_path.glob("*.json"))
+
+
+# ---- an interrupted merge (review: architecture finding) ---------------------------
+
+
+def _mergeable(tmp_path):
+    d = tmp_path / "chunks"
+    _write_chunk(d, "closed-book", 0, 3, _cb_rows(0, 3))
+    _write_chunk(d, "flat", 0, 3, [_sys_row(i) for i in range(3)], kind="flat")
+
+
+def test_an_interrupted_merge_leaves_no_summary(tmp_path, monkeypatch):
+    _mergeable(tmp_path)
+    (tmp_path / "summary.json").write_text('{"systems": [{"system": "flat"}]}')  # an older merge's
+    real = cohort._write_atomic
+    calls = []
+
+    def write_then_fail(path, obj):
+        calls.append(path.name)
+        if len(calls) == 2:  # closed_book.json written, then the first system reading fails
+            raise OSError("disk full")
+        real(path, obj)
+
+    monkeypatch.setattr(cohort, "_write_atomic", write_then_fail)
+    with pytest.raises(OSError, match="disk full"):
+        cohort.merge(_args(tmp_path), {}, _questions(3))
+    assert calls == ["closed_book.json", "flat.json"]
+    assert not (tmp_path / "summary.json").exists()
+
+
+def test_a_finished_merge_writes_the_summary_last(tmp_path, monkeypatch):
+    _mergeable(tmp_path)
+    real = cohort._write_atomic
+    calls = []
+    monkeypatch.setattr(cohort, "_write_atomic", lambda p, o: (calls.append(p.name), real(p, o)))
+    assert cohort.merge(_args(tmp_path), {}, _questions(3)) == 0
+    assert calls == ["closed_book.json", "flat.json", "summary.json"]
+
+
+def test_the_table_refuses_a_directory_without_a_summary(tmp_path, capsys):
+    (tmp_path / "closed_book.json").write_text("{}")
+    assert table.main([str(tmp_path)]) == 3
+    assert "summary.json is missing" in capsys.readouterr().err

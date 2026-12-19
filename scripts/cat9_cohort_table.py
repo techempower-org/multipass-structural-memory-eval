@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 
@@ -60,6 +61,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("out_dir")
     args = ap.parse_args(argv)
     out = Path(args.out_dir)
+    if not (out / "summary.json").exists():
+        # merge writes summary.json last: without it the readings may be a mix of two merges.
+        print(
+            f"REFUSE: {out / 'summary.json'} is missing (no merge, or one that did not finish)",
+            file=sys.stderr,
+        )
+        return 3
     summary = json.loads((out / "summary.json").read_text())
     systems = [s["system"] for s in summary["systems"]]
     data = {s: json.loads((out / f"{s}.json").read_text()) for s in systems}

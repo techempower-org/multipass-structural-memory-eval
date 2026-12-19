@@ -541,6 +541,10 @@ def merge(args, qdoc: dict, questions: list[dict]) -> int:
         "chunks": cb["chunks"],
         "rows": cb["rows"],
     }
+    # summary.json names the readings, so it goes first and comes back last: a
+    # merge interrupted between files leaves no summary, never an old summary
+    # beside a mix of old and new readings (cat9_cohort_table refuses without one).
+    (out_dir / "summary.json").unlink(missing_ok=True)
     _write_atomic(out_dir / "closed_book.json", closed_book)
     summary = {
         "common": cb["common"],

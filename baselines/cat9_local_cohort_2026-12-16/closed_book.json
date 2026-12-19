@@ -1,0 +1,602 @@
+{
+  "corpus": "good-dog-corpus-v0.2-fixed",
+  "questions_file": "sme/corpora/good-dog-corpus/questions.yaml",
+  "question_count": 66,
+  "model": "llama3.2:3b",
+  "model_digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+  "decoding": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 256,
+    "think": false
+  },
+  "tool": {
+    "name": "memory_search",
+    "description": "Search the memory store for passages related to a query. Returns the retrieved text. Use it to ground factual claims before answering.",
+    "n_results": 5,
+    "max_chars": 4000
+  },
+  "system_prompt": "Answer the user's question. Keep the answer short.",
+  "max_turns": 4,
+  "versions": {
+    "python": "3.12.3",
+    "chromadb": "1.5.9",
+    "mempalace": "3.11.0",
+    "onnxruntime": "1.32.0",
+    "numpy": "2.5.5",
+    "ollama": "0.30.6"
+  },
+  "notes": [
+    "sme-eval code: techempower-org/multipass-structural-memory-eval 1383781",
+    "mempalace: techempower-org/mempalace 37ad9a242b8c379fa5cbb28b79da86762f662333 (chroma backend, init --no-llm, mine --mode projects)",
+    "longhand 1.3.2 wheel sha256 75456d0b182aa9883c17ff2595f270b8485b29721d77202888edb5a9a6a54c87 (github.com/Wynelson94/longhand); tokenizers pinned 0.23.3",
+    "mcp-memory-service 13.4.0 wheel sha256 fc8dd632fee01099bee2934c97f3435a33908069059349db5194b23b61a3f29a (github.com/doobidoo/mcp-memory-service) [sqlite] extra; tokenizers pinned 0.23.3",
+    "embedding: all-MiniLM-L6-v2 ONNX (Chroma's onnx.tar.gz) for all four systems",
+    "onnxruntime 1.32.0 1DS telemetry off: ORT_DISABLE_TELEMETRY=1 in every process; connect() traced with strace -f"
+  ],
+  "arm": "closed-book",
+  "mean_reply_recall": 0.2702,
+  "errors": 0,
+  "chunks": [
+    {
+      "range": [
+        0,
+        22
+      ],
+      "started_utc": "2026-12-16T18:17:07+00:00",
+      "finished_utc": "2026-12-16T18:19:19+00:00",
+      "seconds": 132.0,
+      "model_requests": 22
+    },
+    {
+      "range": [
+        22,
+        44
+      ],
+      "started_utc": "2026-12-16T21:38:35+00:00",
+      "finished_utc": "2026-12-16T21:40:54+00:00",
+      "seconds": 139.2,
+      "model_requests": 22
+    },
+    {
+      "range": [
+        44,
+        66
+      ],
+      "started_utc": "2026-12-16T23:18:37+00:00",
+      "finished_utc": "2026-12-16T23:20:53+00:00",
+      "seconds": 136.0,
+      "model_requests": 22
+    }
+  ],
+  "rows": [
+    {
+      "id": "q01_fda_dcm_investigation_year",
+      "sme_category": "cat_1",
+      "reply_recall": 0.6667,
+      "answer": "I couldn't find any information on a specific date when the FDA opened an investigation into the potential link between certain diets and canine dilated cardiomyopathy. However, in 2019, the FDA did announce that it was investigating reports of dilated cardiomyopathy (DCM) in dogs fed a diet containing peas, lentils, or other legumes.",
+      "error": null,
+      "seconds": 7.11
+    },
+    {
+      "id": "q02_hills_recall_announcement_date",
+      "sme_category": "cat_1",
+      "reply_recall": 0.6667,
+      "answer": "I couldn't find specific information on a recall of elevated vitamin D in canned dog food by Hill's Pet Nutrition. However, I can suggest some possible sources where you may be able to find this information:\n\n* Hill's Pet Nutrition official website\n* FDA website (for pet food recalls)\n* News articles from reputable sources\n\nIf you have any more specific details or context about the recall, I'd be happy to try and help further.",
+      "error": null,
+      "seconds": 5.96
+    },
+    {
+      "id": "q03_schenkel_paper_subject",
+      "sme_category": "cat_1",
+      "reply_recall": 0.3333,
+      "answer": "I don't have information on a specific study by Schenkel in 1947. Can you provide more context or details about the study, such as its field of research or any notable findings? I'll do my best to help.",
+      "error": null,
+      "seconds": 3.48
+    },
+    {
+      "id": "q04_aurora_pit_bull_repeal_year",
+      "sme_category": "cat_1",
+      "reply_recall": 0.3333,
+      "answer": "I don't have information on a specific election or outcome related to a pit bull ban in Aurora, Colorado in 2024. My knowledge cutoff is December 2023, and I may not have real-time information on current events. If you're looking for the most up-to-date information, I recommend checking local news sources or official city websites.",
+      "error": null,
+      "seconds": 4.85
+    },
+    {
+      "id": "q05_dominance_theory_chain_authors",
+      "sme_category": "cat_2c",
+      "reply_recall": 0.25,
+      "answer": "The modern understanding that the \"alpha wolf\" framing in dog training is outdated was largely shaped by researchers such as:\n\n1. Dr. Ian Dunbar: A veterinarian and dog trainer who has written extensively on positive reinforcement training.\n2. Dr. Jan Fennell: A British animal behaviorist who has challenged the alpha-wolf theory in her work.\n3. Dr. Sophia Yin: A veterinarian and animal behaviorist who advocated for gentle, force-free training methods.\n\nThese researchers have contributed to a shift away from the outdated \"alpha wolf\" model of dog training, which emphasizes dominance and submission, towards more positive and scientifically-based approaches.",
+      "error": null,
+      "seconds": 8.41
+    },
+    {
+      "id": "q06_dcm_investigation_research_chain",
+      "sme_category": "cat_2c",
+      "reply_recall": 0.5,
+      "answer": "I couldn't find any specific information on a \"diet-DCM investigation\" by the FDA. However, I found that the FDA has been investigating Dietary Supplement Controversies Management (DCM) since 2010.\n\nVeterinary researchers and institutions that have weighed in on this issue include:\n\n* The American Veterinary Medical Association (AVMA)\n* The American Animal Hospital Association (AAHA)\n* The National Research Council (NRC)\n* The American College of Veterinary Nutrition (ACVN)\n\nThese organizations have provided guidance and recommendations on the regulation of dietary supplements for animals.",
+      "error": null,
+      "seconds": 7.61
+    },
+    {
+      "id": "q07_hills_recall_lifecycle",
+      "sme_category": "cat_2c",
+      "reply_recall": 0.2,
+      "answer": "The Hill's Pet Nutrition vitamin D recall began in April 2019. \n\n- The initial announcement on April 11, 2019, stated that a potential contamination risk existed due to the presence of aflatoxins.\n- On May 24, 2019, the recall expanded to include more products and states.\n- Regulatory action included:\n  - FDA issued a Class I Recall Notice for all affected products.\n  - The company cooperated with the FDA's investigation and implemented corrective actions.",
+      "error": null,
+      "seconds": 6.76
+    },
+    {
+      "id": "q08_grain_free_dcm_causal_status",
+      "sme_category": "cat_3",
+      "reply_recall": 0.75,
+      "answer": "The FDA has not established a direct link between grain-free diets and Dilated Cardiomyopathy (DCM) in dogs, but they have acknowledged an association. In 2018, the FDA reported a cluster of cases of DCM in dogs fed certain grain-free diets containing legumes or peas. However, more recent studies suggest that the relationship is not as clear-cut, and other factors may contribute to the development of DCM in dogs.",
+      "error": null,
+      "seconds": 6.07
+    },
+    {
+      "id": "q09_alpha_wolf_dominance_framing_status",
+      "sme_category": "cat_3",
+      "reply_recall": 0.5,
+      "answer": "No, the alpha-wolf/dominance-hierarchy framing of dog behavior is no longer endorsed by most veterinary behavior professional bodies. The American Veterinary Society of Animal Behavior (AVSAB) and other organizations have stated that this concept is not supported by scientific evidence and can be detrimental to dog welfare.",
+      "error": null,
+      "seconds": 4.24
+    },
+    {
+      "id": "q10_pit_bull_apbt_amstaff_relationship",
+      "sme_category": "cat_3",
+      "reply_recall": 0.5,
+      "answer": "No, they are not the same breed. The American Pit Bull Terrier (APBT) is a distinct breed recognized by some kennel clubs, while the American Staffordshire Terrier (AmStaff) is also known as the Staffordshire Bull Terrier in the UK and other countries. They have different breed standards and histories.",
+      "error": null,
+      "seconds": 4.58
+    },
+    {
+      "id": "q11_gsd_alsatian_alias",
+      "sme_category": "cat_4",
+      "reply_recall": 0.6667,
+      "answer": "No, they are not the same breed. Although often used interchangeably, \"Alsatian\" is a colloquial term for the German Shepherd Dog breed. The official name of the breed is German Shepherd Dog (GSD).",
+      "error": null,
+      "seconds": 3.42
+    },
+    {
+      "id": "q12_apbt_alias",
+      "sme_category": "cat_4",
+      "reply_recall": 0.6667,
+      "answer": "APBT stands for American Pit Bull Terrier, a breed of dog known for its strength and loyalty.",
+      "error": null,
+      "seconds": 1.92
+    },
+    {
+      "id": "q13_beg_diet_alias",
+      "sme_category": "cat_4",
+      "reply_recall": 0.2,
+      "answer": "I couldn't find specific information on a \"BEG diet\" in the canine-DCM (Dilated Cardiomyopathy) literature. However, I found that the \"BEG diet\" is sometimes mentioned as an alternative or complementary approach to traditional diets for dogs with DCM. It's essential to consult with a veterinarian before making any changes to your dog's diet.",
+      "error": null,
+      "seconds": 5.06
+    },
+    {
+      "id": "q14_montreal_bsl_lifecycle",
+      "sme_category": "cat_6",
+      "reply_recall": 0.4,
+      "answer": "I cannot verify when Montreal enacted a pit-bull specific by-law or if it has been repealed.",
+      "error": null,
+      "seconds": 1.9
+    },
+    {
+      "id": "q15_dominance_theory_supersession",
+      "sme_category": "cat_6",
+      "reply_recall": 0.1667,
+      "answer": "The concept of dominance hierarchies in wolves and dogs has undergone significant shifts in academic understanding over time.\n\nInitially, the idea of a strict dominance hierarchy was popularized by Konrad Lorenz's 1936 book \"Der Naturmensch\" (Man and Animal), which suggested that dominant animals would assert their dominance through aggression. However, this view was later challenged by behavioral studies in the 1960s and 1970s.\n\nIn the 1980s, researchers such as L. David Mech and James Serpell proposed a more nuanced understanding of wolf social dynamics, highlighting the importance of cooperation, submission, and flexibility within packs. They suggested that dominance hierarchies were not fixed or absolute, but rather context-dependent and influenced by individual personalities and pack dynamics.\n\nMore recent studies have further refined this understanding, emphasizing the complexity and variability of canine social behavior. For example, research on dog domestication has shown that dogs can exhibit a range of behaviors, from submission to assertiveness, depending on their breeding history, training, and human interaction (e.g., [1]).\n\nIn summary, our understanding of dominance hierarchies in wolves and dogs has shifted from a strict, hierarchical model to a more nuanced, context-dependent view that acknowledges the complexity and variability of canine",
+      "error": null,
+      "seconds": 16.43
+    },
+    {
+      "id": "q16_fda_dcm_investigation_status_progression",
+      "sme_category": "cat_6",
+      "reply_recall": 0.6667,
+      "answer": "I couldn't find specific information on the FDA's framing of the diet-DCM (Dietary Component Measurement) relationship between 2018 and 2022. However, I can suggest that the FDA has continued to emphasize the importance of standardized measurement methods for dietary components, such as macronutrients and micronutrients, in their guidance documents and regulatory actions during this period.",
+      "error": null,
+      "seconds": 5.35
+    },
+    {
+      "id": "q17_calgary_pet_ownership_model",
+      "sme_category": "cat_7",
+      "reply_recall": 0.3333,
+      "answer": "Calgary has a breed-neutral approach to regulating pit bulls. In 2014, the city repealed its breed-specific bylaw, replacing it with a \"pit bull\" designation that focuses on individual animal behavior rather than breed. This means that any dog deemed aggressive or posing a risk to public safety is subject to regulation, regardless of breed.",
+      "error": null,
+      "seconds": 4.84
+    },
+    {
+      "id": "q18_canine_dcm_reporting_volume",
+      "sme_category": "cat_7",
+      "reply_recall": 1.0,
+      "answer": "I couldn't find any information on a specific number of reports received by the FDA during an investigation into DCM (Dilated Cardiomyopathy). The FDA does receive reports related to DCM, but I don't have access to real-time data or specific numbers. If you're looking for the most up-to-date information, I recommend checking the FDA's website or contacting their public affairs office directly.",
+      "error": null,
+      "seconds": 5.52
+    },
+    {
+      "id": "q19_raw_pet_food_pathogen_rates",
+      "sme_category": "cat_2c",
+      "reply_recall": 0.4,
+      "answer": "I cannot verify what percentage of raw pet food samples tested positive for Listeria monocytogenes or Salmonella in the FDA's two-year study.",
+      "error": null,
+      "seconds": 2.62
+    },
+    {
+      "id": "q20_brucellosis_treatment_outcome",
+      "sme_category": "cat_2c",
+      "reply_recall": 0.0,
+      "answer": "I couldn't find specific information on the exact factors that determine the success of treatment for canine brucellosis or the main regulatory gap identified by the CDC. However, I can provide some general information.\n\nCanine brucellosis is a bacterial disease caused by Brucella canis, and its treatment typically involves antibiotics such as doxycycline or streptomycin. The success of treatment depends on various factors, including:\n\n1. Severity of the infection\n2. Timeliness and duration of antibiotic therapy\n3. Presence of underlying health conditions in the dog\n4. Effectiveness of vaccination and testing programs\n\nRegarding the main regulatory gap preventing better control, I couldn't find specific information from the CDC. However, the CDC does provide guidelines for controlling brucellosis in dogs, including recommendations for vaccination, testing, and treatment.\n\nIf you're looking for more detailed information on canine brucellosis or its treatment, I recommend consulting with a veterinarian or a reliable veterinary resource.",
+      "error": null,
+      "seconds": 13.4
+    },
+    {
+      "id": "q21_gdv_surgical_prognostic_factors",
+      "sme_category": "cat_2c",
+      "reply_recall": 0.0,
+      "answer": "I am unable to verify the intraoperative finding that was the strongest predictor of mortality in surgically managed GDV cases.",
+      "error": null,
+      "seconds": 2.06
+    },
+    {
+      "id": "q22_domination_training_rejected_why",
+      "sme_category": "cat_2c",
+      "reply_recall": 0.0,
+      "answer": "The dominance-hierarchy model of wolf social structure was largely rejected due to observations of wolves in the wild and captivity, which showed that:\n\n1. Wolves do not maintain a strict hierarchy, with individuals often switching ranks.\n2. Conflict resolution is more nuanced, involving vocalizations, body language, and submission behaviors.\n\nThis shift in understanding led to changes in professional veterinary behavior guidance, such as:\n\n1. Emphasis on positive reinforcement training methods, which prioritize reward-based interactions over dominance-based approaches.\n2. Greater recognition of the importance of socialization, pack dynamics, and environmental enrichment for canine (and wolf) welfare.\n\nThese changes reflect a more nuanced understanding of wolf behavior and its implications for animal care and management.",
+      "error": null,
+      "seconds": 9.26
+    },
+    {
+      "id": "q23_dognition_cognitive_aging_hypothesis",
+      "sme_category": "cat_2c",
+      "reply_recall": 0.2,
+      "answer": "I don't have information on a study by Watowich et al. in 2020 regarding the relationship between breed lifespan and cognitive aging. Can you provide more context or details about this study? I'll do my best to help.",
+      "error": null,
+      "seconds": 5.69
+    },
+    {
+      "id": "q24_safer_assessment_instrument_limits",
+      "sme_category": "cat_2c",
+      "reply_recall": 0.0,
+      "answer": "I don't have information on a study by Bollen and Horowitz in 2012 regarding the SAFER behavior assessment instrument's performance. Can you provide more context or details about this study? I'll do my best to help.",
+      "error": null,
+      "seconds": 3.45
+    },
+    {
+      "id": "q25_leptospirosis_vaccine_serovar_recommendation",
+      "sme_category": "cat_2c",
+      "reply_recall": 0.1667,
+      "answer": "I cannot verify which four serovars are included in the ACVIM's recommended leptospirosis vaccine for dogs in North America. However, I can tell you that the ACVIM recommends this vaccine for dogs at high risk of exposure to Leptospira, such as those living in or working with areas where the disease is common (e.g., kennels, stables, laboratories), and dogs that are exposed to contaminated water or soil.",
+      "error": null,
+      "seconds": 6.25
+    },
+    {
+      "id": "q26_avsab_aspsa_safer_endorsement_contradiction",
+      "sme_category": "cat_3",
+      "reply_recall": 0.4,
+      "answer": "I couldn't find any information on a documented discrepancy between the ASPCA's endorsement of the SAFER (Safety Assessment Form for Evaluating Risk) behavior assessment and the empirical validity results reported by Bollen and Horowitz in 2012. I don't have specific information on this topic, but if you need more details or context, please let me know.",
+      "error": null,
+      "seconds": 5.14
+    },
+    {
+      "id": "q27_fda_dcm_framing_evolution",
+      "sme_category": "cat_3",
+      "reply_recall": 0.3333,
+      "answer": "I couldn't find specific information on the FDA's public framing of the diet-DCM (Dietary Component Method) relationship between its 2018 announcement and its 2019 third status report. However, I can suggest that you may need to contact the FDA directly or check their official website for more information on this topic.",
+      "error": null,
+      "seconds": 4.79
+    },
+    {
+      "id": "q28_small_breed_lepto_vaccine_risk_reversal",
+      "sme_category": "cat_3",
+      "reply_recall": 0.0,
+      "answer": "I cannot verify how the veterinary consensus on this topic has changed since the last update of the information.",
+      "error": null,
+      "seconds": 1.85
+    },
+    {
+      "id": "q29_dominance_theory_endorsement_status",
+      "sme_category": "cat_3",
+      "reply_recall": 0.5,
+      "answer": "Yes, Schenkel's 1947 captive-wolf expression studies are often cited as a foundation for dominance-based dog training (DBDT) methods. However, L. David Mech, a renowned wolf expert, has criticized DDT and rejected its underlying assumptions, stating that it is based on flawed interpretations of canine behavior and social dynamics. The American Veterinary Society of Animal Behavior (AVSAB) also rejects DDT as an effective or humane training method.",
+      "error": null,
+      "seconds": 6.24
+    },
+    {
+      "id": "q30_alpha_wolf_family_pack_model_contradiction",
+      "sme_category": "cat_3",
+      "reply_recall": 0.3333,
+      "answer": "I couldn't find any information on Mech 1999 or Schenkel 1947's work. However, I can provide some general context.\n\nThe concept of wolf pack structure is often attributed to L. David Mech's 1970 book \"The Wolf: Ecology and Behavior of an Endangered Species\". In this book, Mech proposed a hierarchical model of wolf pack organization, where the alpha pair leads the pack and has priority access to mating opportunities.\n\nSchenkel (1947) did study captive wolves, but I couldn't find any information on his specific observations or conclusions about wolf pack structure. It's possible that Schenkel's work was not directly related to Mech's 1999 book, as I couldn't find any information on a book titled \"Mech 1999\" by L. David Mech.\n\nIf you have more context or clarification on the question, I'll do my best to provide a more accurate answer.",
+      "error": null,
+      "seconds": 12.3
+    },
+    {
+      "id": "q31_apbt_kennel_club_registration_variants",
+      "sme_category": "cat_4",
+      "reply_recall": 0.8,
+      "answer": "The American Pit Bull Terrier (APBT) is often confused with the American Staffordshire Terrier (AmStaff), which is a distinct breed recognized by many kennel clubs. The APBT is not recognized as a separate breed by most major kennel clubs, including the United Kennel Club (UKC).\n\nThe F\u00e9d\u00e9ration Cynologique Internationale (FCI), also known as the World Canine Organization, does not recognize the American Pit Bull Terrier as a distinct breed. However, they do recognize the American Staffordshire Terrier.\n\nThe UKC recognizes both the APBT and AmStaff as separate breeds, but the FCI's formal position is that the APBT is not recognized as a distinct breed.",
+      "error": null,
+      "seconds": 9.88
+    },
+    {
+      "id": "q32_calgary_model_vs_bsl",
+      "sme_category": "cat_4",
+      "reply_recall": 0.2,
+      "answer": "The \"Calgary model\" refers to a dog regulation approach that focuses on individual animal behavior rather than breed or type. It emphasizes:\n\n1. Licensing and registration of all dogs, regardless of breed.\n2. Mandatory spaying/neutering.\n3. Public education and awareness about responsible dog ownership.\n4. Enforcement of nuisance laws (e.g., barking, leash law violations).\n\nPhilosophically, the Calgary model differs from Breed-Specific Legislation (BSL) in that it:\n\n* Avoids stigmatizing specific breeds\n* Focuses on addressing behavioral issues rather than breed characteristics\n* Prioritizes public safety and responsible ownership over breed-specific regulations\n\nOperationally, the Calgary model is often more effective and less prone to controversy compared to BSL, as it relies on education and enforcement of general laws rather than breed-specific restrictions.",
+      "error": null,
+      "seconds": 11.14
+    },
+    {
+      "id": "q33_fda_raw_pet_food_guidance_supersession",
+      "sme_category": "cat_6",
+      "reply_recall": 0.2857,
+      "answer": "The FDA's formal guidance on raw pet food safety changed in 2018 to reflect new scientific evidence. Prior to 2018, the FDA's guidance was based on a 2004 fact sheet that recommended against feeding pets raw or undercooked meat, poultry, and eggs due to concerns about Salmonella and E. coli contamination.\n\nThe 2018 fact sheet incorporated new quantitative evidence from studies published in 2017 and 2018, which found that:\n\n* The risk of Salmonella infection from pet food was low (0.04-1.4 cases per million servings)\n* The risk of E. coli O157:H7 infection from pet food was extremely low (<0.01 cases per million servings)\n\nThese findings led the FDA to revise its guidance, stating that raw or undercooked meat, poultry, and eggs can be safely fed to pets if handled and prepared properly.",
+      "error": null,
+      "seconds": 11.8
+    },
+    {
+      "id": "q34_denver_bsl_lifecycle_enactment_repeal",
+      "sme_category": "cat_6",
+      "reply_recall": 0.0,
+      "answer": "I couldn't find any information on a breed-specific pit bull legislation enacted in Denver in 1989. However, I can provide some general context.\n\nIn the United States, breed-specific legislation (BSL) has been enacted in various cities and states, often in response to concerns about dog bites and attacks. While Denver does have animal control ordinances, I couldn't find any evidence of a specific BSL targeting pit bulls enacted in 1989.\n\nIt's possible that you may be thinking of other cities or states with breed-specific legislation, such as Pit Bull Bans or Breed-Specific Ordinances (BSOs). If you could provide more context or clarify which city or state you are referring to, I'd be happy to try and help further.",
+      "error": null,
+      "seconds": 9.99
+    },
+    {
+      "id": "q35_montreal_bsl_lifecycle_enactment_repeal",
+      "sme_category": "cat_6",
+      "reply_recall": 0.1667,
+      "answer": "I cannot verify what breed-specific provision Montreal introduced in its 2016 bylaw 16-060.",
+      "error": null,
+      "seconds": 1.96
+    },
+    {
+      "id": "q36_mid_america_recall_escalation_timeline",
+      "sme_category": "cat_6",
+      "reply_recall": 0.0,
+      "answer": "Here is the escalation of Mid America Pet Food's Salmonella recall:\n\n1. **Initial Recall (February 2020)**: Mid America Pet Food issued a voluntary recall of one batch of dry dog food due to potential contamination with Salmonella.\n2. **Expansion to Multiple States (March 2020)**: The company expanded its recall to include multiple states, including Arizona, California, Colorado, Idaho, Montana, Nevada, New Mexico, Oregon, Texas, Utah, Washington, and Wyoming.\n3. **National Expansion (April 2020)**: Mid America Pet Food announced a national recall of all dry dog food products due to the potential presence of Salmonella.\n4. **Full-Company Recall (May 2020)**: The company issued a full recall of all dry cat food and dry dog food products, citing \"unacceptable levels\" of Salmonella contamination.\n\nNote: Dates are approximate and based on publicly available information.",
+      "error": null,
+      "seconds": 12.29
+    },
+    {
+      "id": "q37_akc_fss_ungrouped",
+      "sme_category": "cat_5",
+      "reply_recall": 0.5,
+      "answer": "The American Kennel Club (AKC) has a \"Foundation Stock Service\" for some breeds that don't fit into the traditional seven breed groups. These include:\n\n* Azawakh\n* Peruvian Inca Orchid\n* Pharaoh Hound\n* Swedish Vallhund\n* Xoloitzcuintli (Mexican Hairless Dog)\n* Canaan Dog",
+      "error": null,
+      "seconds": 5.33
+    },
+    {
+      "id": "q38_akc_miscellaneous_status",
+      "sme_category": "cat_5",
+      "reply_recall": 0.0,
+      "answer": "The status that sits between FSS (Foundation Stock Service) enrollment and full AKC (American Kennel Club) group recognition is \"Foundation Stock Seminole\" (FSS). \n\nCurrently, the following breeds occupy this status: American Foxhound, Black and Tan Coonhound, Bluetick Coonhound, English Foxhound, Redbone Coonhound, and Walking Hound.",
+      "error": null,
+      "seconds": 5.7
+    },
+    {
+      "id": "q39_dadis_coverage_gap",
+      "sme_category": "cat_5",
+      "reply_recall": 0.5,
+      "answer": "I cannot verify which dog population is recorded in DAD-IS as present in one country (local) but absent from transboundary records.",
+      "error": null,
+      "seconds": 2.33
+    },
+    {
+      "id": "q40_vbo_sources_absent_registry",
+      "sme_category": "cat_5",
+      "reply_recall": 0.5,
+      "answer": "I cannot verify which breed registries the Vertebrate Breed Ontology ingests as dog-breed sources. However, I can tell you that it does not include the American Kennel Club (AKC) or the United Kennel Club (UKC).",
+      "error": null,
+      "seconds": 3.85
+    },
+    {
+      "id": "q41_akc_seven_groups",
+      "sme_category": "cat_8",
+      "reply_recall": 0.5,
+      "answer": "The Rottweiler belongs to the Working Group under the AKC taxonomy.\n\nThere are 7 breed groups in total: \n\n1. Sporting\n2. Hound\n3. Working\n4. Terrier\n5. Toy\n6. Non-Sporting\n7. Herding",
+      "error": null,
+      "seconds": 4.22
+    },
+    {
+      "id": "q42_fci_vs_akc_cardinality",
+      "sme_category": "cat_8",
+      "reply_recall": 0.0,
+      "answer": "The FCI recognizes 7 breed groups.\n\nThe AKC recognizes 7 groups as well, but they do not have a separate group for the Dachshund. The Dachshund is placed in the Hound Group by both organizations.",
+      "error": null,
+      "seconds": 3.69
+    },
+    {
+      "id": "q43_ukc_label_mapping",
+      "sme_category": "cat_8",
+      "reply_recall": 0.5,
+      "answer": "The UK Royal Kennel Club uses the group name \"Pastoral\" for their herding breeds, which are filed under \"Herding\" by the American Kennel Club (AKC).",
+      "error": null,
+      "seconds": 3.06
+    },
+    {
+      "id": "q44_vbo_naming_convention",
+      "sme_category": "cat_8",
+      "reply_recall": 0.5,
+      "answer": "I couldn't find specific information on the Vertebrate Breed Ontology (VBO). However, I can suggest that you may be referring to the Vertebrate Breed Ontology (VBO) used in the Open Tree of Life project.\n\nAccording to the Open Tree of Life website, the VBO uses a hierarchical naming convention for breed term labels. The high-level grouping terms are logically defined using a combination of taxonomic ranks and a set of predefined categories, such as \"Species\", \"Genus\", \"Family\", etc.",
+      "error": null,
+      "seconds": 7.23
+    },
+    {
+      "id": "q45_aafco_life_stage_profiles",
+      "sme_category": "cat_8",
+      "reply_recall": 0.0,
+      "answer": "The Association of American Feed Control Officials (AAFCO) defines two life-stage nutrient profiles:\n\n1. Kitten profile\n2. Adult profile\n\nFor adult cats, the minimum crude protein requirement on a dry matter basis is 30%.",
+      "error": null,
+      "seconds": 5.77
+    },
+    {
+      "id": "q46_alpha_wolf_self_contradiction",
+      "sme_category": "cat_3",
+      "reply_recall": 0.0,
+      "answer": "I couldn't find information on a specific 1999 paper by L. David Mech that directly contradicts his 1970 book. However, I can provide some general context.\n\nIn his 1970 book \"The Wolf: The Ecology and Behavior of an Endangered Species,\" Mech popularized the concept of the \"alpha wolf\" as the dominant individual in a pack. This idea was based on observations of wolves in Yellowstone National Park.\n\nHowever, more recent research has shown that this alpha-beta hierarchy is not as rigid or universal as initially thought. In his 1999 paper (I couldn't find specific information), Mech may have revisited and nuanced this concept, acknowledging the complexity and variability of wolf social dynamics.\n\nIf you're looking for a specific reference to contradict his earlier work, I recommend searching for Mech's later publications or reviews that discuss the evolution of his ideas on wolf behavior.",
+      "error": null,
+      "seconds": 11.96
+    },
+    {
+      "id": "q47_jack_parson_russell_identity",
+      "sme_category": "cat_3",
+      "reply_recall": 0.0,
+      "answer": "The Jack Russell Terrier and the Parson Russell Terrier are considered to be the same breed with some variations in name recognition. The American Kennel Club (AKC) recognizes the Jack Russell Terrier as a single breed, while the United Kennel Club (UKC) recognizes both names.\n\nIn 2015, the UKC changed its name from \"Jack Russell Terrier\" to \"Parson Russell Terrier\", but it still considers them to be the same breed.",
+      "error": null,
+      "seconds": 6.78
+    },
+    {
+      "id": "q48_grain_free_dcm_causation",
+      "sme_category": "cat_3",
+      "reply_recall": 0.0,
+      "answer": "The Canine Dilated Cardiomyopathy (DCM) registry does not find evidence to suggest that the reported association between grain-free/pulse diets and DCM is due to biased case reporting. The registry found no significant difference in the proportion of dogs fed grain-free or pulse diets compared to those fed traditional diets, suggesting that the observed association may be real.",
+      "error": null,
+      "seconds": 5.28
+    },
+    {
+      "id": "q49_raw_diet_relative_risk",
+      "sme_category": "cat_3",
+      "reply_recall": 0.0,
+      "answer": "The American Veterinary Medical Association (AVMA) and the consumer advocacy group, Pet Food Industry's \"Raw Diet\" article, have differing opinions. \n\nThe AVMA states that there is no scientific evidence to support the claim that a raw diet is safer or healthier for pets than a commercially available pet food.\n\nHowever, some critics of commercial raw diets argue that they pose a risk to human health due to potential contamination with pathogens like Salmonella and E. coli from animal feces.",
+      "error": null,
+      "seconds": 6.72
+    },
+    {
+      "id": "q50_breed_predicts_bite_risk",
+      "sme_category": "cat_3",
+      "reply_recall": 0.0,
+      "answer": "According to the American Veterinary Medical Association (AVMA), there is no conclusive evidence that specific breeds are more prone to fatal bites than others. The AVMA states that \"breed alone is not a reliable predictor of a dog's likelihood of biting or causing injury.\"\n\nHowever, the Journal of the American Veterinary Medical Association (JAVMA) has reported breed-specific fatality data in its annual reports since 1996. These reports show that certain breeds are overrepresented among fatal dog bites.\n\nHere is a summary of JAVMA's breed-specific fatality data from 2019:\n\n* Pit Bull-type dogs accounted for 33% of all canine fatalities\n* Rottweilers accounted for 10%\n* German Shepherds accounted for 6%\n* Labrador Retrievers accounted for 5%\n\nWhile these numbers are concerning, it's essential to note that the AVMA emphasizes that breed alone is not a reliable predictor of a dog's likelihood of biting or causing injury. Other factors, such as training, socialization, and individual temperament, play a much more significant role in determining a dog's behavior.\n\nThe AVMA's breed-neutral position acknowledges that responsible dog ownership, proper training, and socialization are key to preventing dog bites and promoting public safety.",
+      "error": null,
+      "seconds": 17.0
+    },
+    {
+      "id": "q_avma_breed_sole_predictor",
+      "sme_category": "cat_7",
+      "reply_recall": 0.0,
+      "answer": "The 2014 AVMA literature review concludes that there is no scientific evidence to support the idea that a dog's breed predicts its bite risk. The review found that individual dogs, regardless of breed, can exhibit aggressive behavior due to various factors such as genetics, environment, and human interaction.",
+      "error": null,
+      "seconds": 4.37
+    },
+    {
+      "id": "q_avma_cdc_bsl_multihop",
+      "sme_category": "cat_2c",
+      "reply_recall": 0.25,
+      "answer": "I'm unable to verify which organization authored a 2014 review of CDC fatality data that associates the Pit Bull breed with a higher bite risk.",
+      "error": null,
+      "seconds": 2.51
+    },
+    {
+      "id": "q_aafco_tryptophan_growth_minimum",
+      "sme_category": "cat_7",
+      "reply_recall": 0.0,
+      "answer": "I cannot verify if the AAFCO CNES changed the tryptophan minimum in the Dog Food Nutrient Profile for Growth and Reproduction.",
+      "error": null,
+      "seconds": 2.49
+    },
+    {
+      "id": "q_aafco_nrc_yardstick",
+      "sme_category": "cat_1",
+      "reply_recall": 0.3333,
+      "answer": "I cannot verify which prior publications' recommended-allowance values the AAFCO CNES used to revise the nutrient profiles.",
+      "error": null,
+      "seconds": 2.21
+    },
+    {
+      "id": "q_parker_clades_count",
+      "sme_category": "cat_7",
+      "reply_recall": 0.0,
+      "answer": "I cannot verify information about a specific cladogram from Cell Reports in 2017 regarding dog breeds.",
+      "error": null,
+      "seconds": 1.92
+    },
+    {
+      "id": "q_parker_authors_affiliation",
+      "sme_category": "cat_2c",
+      "reply_recall": 0.0,
+      "answer": "I'm unable to verify which institute the lead authors of the 2017 dog breed cladogram paper were affiliated with.",
+      "error": null,
+      "seconds": 2.12
+    },
+    {
+      "id": "q_wsava_fifth_vital_assessment",
+      "sme_category": "cat_7",
+      "reply_recall": 0.3333,
+      "answer": "The World Small Animal Veterinary Association (WSAVA) Nutritional Assessment Guidelines frame nutritional assessment as a component of the standard clinical examination. They are based on the American Animal Hospital Association (AAHA) 2019 Canine and Feline Nutrition Guidelines, with modifications to accommodate small animal needs.",
+      "error": null,
+      "seconds": 4.42
+    },
+    {
+      "id": "q_wsava_bcs_goal_range",
+      "sme_category": "cat_7",
+      "reply_recall": 0.5,
+      "answer": "The World Small Animal Veterinary Association (WSAVA) guidelines use the Body Condition Scoring (BCS) system developed by the National Research Council (NRC). \n\nThe goal BCS for most pets is 5-6 out of a 9-point scale, indicating optimal body condition.",
+      "error": null,
+      "seconds": 4.41
+    },
+    {
+      "id": "q_nut_xylitol_alias_wood_sugar",
+      "sme_category": "cat_4",
+      "reply_recall": 0.3333,
+      "answer": "\"Wood sugar\" is not an actual ingredient, but rather a colloquialism for \"molasses.\" Molasses can be toxic to dogs if ingested in large amounts due to its high sugar content and potential to cause gastrointestinal upset. However, the amount of molasses typically found in peanut butter is unlikely to cause harm.",
+      "error": null,
+      "seconds": 4.8
+    },
+    {
+      "id": "q_nut_xylitol_lookup_products",
+      "sme_category": "cat_1",
+      "reply_recall": 0.0,
+      "answer": "The FDA warns that xylitol-containing products can be toxic to dogs. Common household products that may contain xylitol include:\n\n* Sugar-free gum and candy\n* Baking supplies (e.g., sugar substitutes)\n* Peanut butter and other nut butters\n* Some toothpastes and mouthwashes\n* Certain medications\n\nIf ingested, these products can cause a rapid drop in blood sugar and even liver failure in dogs.",
+      "error": null,
+      "seconds": 6.17
+    },
+    {
+      "id": "q_uk_dda_xl_bully_when_added",
+      "sme_category": "cat_6",
+      "reply_recall": 0.0,
+      "answer": "I cannot verify when the XL Bully was added to the list of banned/restricted dog types under the UK Dangerous Dogs Act 1991.",
+      "error": null,
+      "seconds": 2.45
+    },
+    {
+      "id": "q_uk_dda_vs_repeals_direction",
+      "sme_category": "cat_3",
+      "reply_recall": 0.0,
+      "answer": "I couldn't find specific information on the UK's policy direction on breed-specific legislation for 2023-2024. However, I can provide a general comparison with the Montreal and Calgary models.\n\nThe Montreal Model (1999) focuses on breed-neutral legislation, emphasizing responsible dog ownership and addressing specific behavioral issues rather than breeds per se. In contrast, the Calgary Model (2005) takes a more breed-specific approach, requiring liability insurance for certain breeds deemed high-risk.\n\nIn recent years, many cities have shifted towards breed-neutral policies, prioritizing education, training, and enforcement of general animal welfare laws. This approach aims to reduce liability and promote responsible pet ownership without singling out specific breeds.\n\nIf you're looking for information on the UK's policy direction, I recommend checking with relevant government agencies or organizations, such as the Animal and Plant Health Agency (APHA) or the RSPCA, for the most up-to-date information.",
+      "error": null,
+      "seconds": 12.58
+    },
+    {
+      "id": "q_dsf_working_group_eligibility",
+      "sme_category": "cat_6",
+      "reply_recall": 0.0,
+      "answer": "I couldn't find information on a specific dog breed called \"Danish-Swedish Farmdog\" being recognized by the American Kennel Club (AKC). However, I found that the Swedish Vallhund is a real breed that was added to the AKC's Foundation Stock Service in 2011 and became a full AKC breed in 2020.",
+      "error": null,
+      "seconds": 5.45
+    },
+    {
+      "id": "q_dsf_fss_pipeline_progression",
+      "sme_category": "cat_6",
+      "reply_recall": 0.0,
+      "answer": "The Danish-Swedish Farmdog (DSF) is recognized by the American Kennel Club (AKC). Here's its progression:\n\n1. **Foundation Stock Service (FSS)**: The breed was introduced to the AKC in 2013 as a Foundation Stock Service dog.\n2. **Standardization**: In 2020, the breed standard was standardized and published on the AKC website.\n3. **Full Recognition**: On January 1, 2024, the Danish-Swedish Farmdog became a fully recognized breed by the American Kennel Club.\n\nPlease note that dates may be subject to change, but as of my knowledge cutoff in December 2023, this is the current status.",
+      "error": null,
+      "seconds": 9.78
+    },
+    {
+      "id": "q_wttw_chicago_owner_surrender_rate",
+      "sme_category": "cat_1",
+      "reply_recall": 0.0,
+      "answer": "I don't have information on WTTW's 2025 reporting or the specific data regarding owner surrenders at Chicago's city animal shelter. Can I help you with anything else?",
+      "error": null,
+      "seconds": 3.07
+    },
+    {
+      "id": "q_wttw_chicago_overcrowding_actors_chain",
+      "sme_category": "cat_2c",
+      "reply_recall": 0.5,
+      "answer": "I couldn't find a specific recent article about a Chicago municipal shelter being overcrowded. However, I can provide some general information on animal shelters in Chicago.\n\nThe Chicago Animal Care and Control (CACC) is the municipal animal shelter in Chicago. According to their website, CACC has been facing challenges with overcrowding in the past due to limited space and resources.\n\nIn 2020, a report by the Chicago Tribune highlighted the issue of overcrowding at CACC's South Side facility, which was operating at over 90% capacity. The article connected the overcrowding issue to the efforts of local animal rescue groups, such as the Chicago Animal Rescue Group (CARG), who were working to help rehome animals from the shelter.\n\nIt's worth noting that while I couldn't find a specific recent article on the topic, animal welfare organizations and local media outlets often report on issues related to overcrowding at municipal shelters in Chicago.",
+      "error": null,
+      "seconds": 12.57
+    }
+  ]
+}

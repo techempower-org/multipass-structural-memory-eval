@@ -1,0 +1,124 @@
+{
+ "logs": [
+  {
+   "log": "strace-closed-book-0-22.log",
+   "connect": 24,
+   "loopback": 24,
+   "unix": 0,
+   "other": 0
+  },
+  {
+   "log": "strace-closed-book-22-44.log",
+   "connect": 24,
+   "loopback": 24,
+   "unix": 0,
+   "other": 0
+  },
+  {
+   "log": "strace-closed-book-44-66.log",
+   "connect": 24,
+   "loopback": 24,
+   "unix": 0,
+   "other": 0
+  },
+  {
+   "log": "strace-flat-0-22.log",
+   "connect": 46,
+   "loopback": 46,
+   "unix": 0,
+   "other": 0
+  },
+  {
+   "log": "strace-flat-22-44.log",
+   "connect": 0,
+   "loopback": 0,
+   "unix": 0,
+   "other": 0
+  },
+  {
+   "log": "strace-flat-44-66.log",
+   "connect": 46,
+   "loopback": 46,
+   "unix": 0,
+   "other": 0
+  },
+  {
+   "log": "strace-longhand-0-22.log",
+   "connect": 50,
+   "loopback": 46,
+   "unix": 4,
+   "other": 0
+  },
+  {
+   "log": "strace-longhand-22-44.log",
+   "connect": 50,
+   "loopback": 46,
+   "unix": 4,
+   "other": 0
+  },
+  {
+   "log": "strace-longhand-44-66.log",
+   "connect": 50,
+   "loopback": 46,
+   "unix": 4,
+   "other": 0
+  },
+  {
+   "log": "strace-mcp-memory-service-0-22.log",
+   "connect": 92,
+   "loopback": 92,
+   "unix": 0,
+   "other": 0
+  },
+  {
+   "log": "strace-mcp-memory-service-22-44.log",
+   "connect": 90,
+   "loopback": 90,
+   "unix": 0,
+   "other": 0
+  },
+  {
+   "log": "strace-mcp-memory-service-44-66.log",
+   "connect": 90,
+   "loopback": 90,
+   "unix": 0,
+   "other": 0
+  },
+  {
+   "log": "strace-mempalace-0-22.log",
+   "connect": 46,
+   "loopback": 46,
+   "unix": 0,
+   "other": 0
+  },
+  {
+   "log": "strace-mempalace-22-44.log",
+   "connect": 46,
+   "loopback": 46,
+   "unix": 0,
+   "other": 0
+  },
+  {
+   "log": "strace-mempalace-44-66.log",
+   "connect": 46,
+   "loopback": 46,
+   "unix": 0,
+   "other": 0
+  },
+  {
+   "log": "strace-mms.log",
+   "connect": 0,
+   "loopback": 0,
+   "unix": 0,
+   "other": 0
+  }
+ ],
+ "non_loopback": [],
+ "totals": {
+  "connect": 724,
+  "loopback": 712,
+  "unix": 12,
+  "other": 0
+ },
+ "log_count": 16
+}

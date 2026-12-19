@@ -80,6 +80,12 @@ def _longhand_loader() -> type[SMEAdapter]:
     return LonghandAdapter
 
 
+def _mcp_memory_service_loader() -> type[SMEAdapter]:
+    from sme.adapters.mcp_memory_service import McpMemoryServiceAdapter
+
+    return McpMemoryServiceAdapter
+
+
 def _postgres_ingest_loader() -> type[SMEAdapter]:
     from sme.adapters.postgres_ingest import PostgresIngestAdapter
 
@@ -256,6 +262,11 @@ _ADAPTER_REGISTRY: tuple[_AdapterSpec, ...] = (
                 "timeout_s",
             }
         ),
+    ),
+    _AdapterSpec(
+        aliases=("mcp-memory-service", "mcp_memory_service"),
+        loader=_mcp_memory_service_loader,
+        accepts=frozenset({"api_url", "api_key", "n_results", "timeout_s"}),
     ),
     _AdapterSpec(
         aliases=("longhand",),

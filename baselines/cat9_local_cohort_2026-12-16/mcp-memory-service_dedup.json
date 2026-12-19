@@ -1,0 +1,1175 @@
+{
+  "produced_chunks": 629,
+  "stored_rows": 526,
+  "matched": 526,
+  "dropped": 103,
+  "dropped_chunks": [
+    "behavioral_research/1947-schenkel-expression-studies-wolves.md#7",
+    "behavioral_research/1999-mech-alpha-status-self-correction.md#5",
+    "behavioral_research/2012-bollen-horowitz-safer-validity-limits.md#8",
+    "behavioral_research/2020-watowich-dognition-cognitive-aging-uniform-trajectory.md#5",
+    "behavioral_research/sacks-javma-2000-fatal-attacks-breed.md#9",
+    "breed_standards/akc-american-staffordshire-terrier.md#4",
+    "breed_standards/akc-american-staffordshire-terrier.md#5",
+    "breed_standards/akc-danish-swedish-farmdog-202nd-recognition-2025.md#7",
+    "breed_standards/akc-foundation-stock-service.md#14",
+    "breed_standards/akc-foundation-stock-service.md#15",
+    "breed_standards/akc-foundation-stock-service.md#8",
+    "breed_standards/akc-miscellaneous-class.md#0",
+    "breed_standards/akc-miscellaneous-class.md#7",
+    "breed_standards/akc-seven-group-taxonomy.md#14",
+    "breed_standards/akc-seven-group-taxonomy.md#5",
+    "breed_standards/akc-seven-group-taxonomy.md#8",
+    "breed_standards/fci-akc-kennel-club-comparative-structure.md#9",
+    "breed_standards/fci-ten-group-nomenclature.md#12",
+    "breed_standards/fci-ten-group-nomenclature.md#7",
+    "breed_standards/parson-russell-terrier-prtaa.md#2",
+    "breed_standards/parson-russell-terrier-prtaa.md#8",
+    "breed_standards/parson-russell-terrier-prtaa.md#9",
+    "breed_standards/royal-kennel-club-german-shepherd-dog.md#0",
+    "breed_standards/royal-kennel-club-german-shepherd-dog.md#6",
+    "breed_standards/royal-kennel-club-german-shepherd-dog.md#9",
+    "breed_standards/uk-kennel-club-seven-groups.md#10",
+    "breed_standards/uk-kennel-club-seven-groups.md#2",
+    "breed_standards/ukc-american-pit-bull-terrier.md#6",
+    "breed_standards/ukc-american-pit-bull-terrier.md#8",
+    "breed_standards/vertebrate-breed-ontology-paper.md#11",
+    "breed_standards/vertebrate-breed-ontology-paper.md#7",
+    "community_journalism/100reporters-grain-free-dcm-industry-ties.md#1",
+    "community_journalism/100reporters-grain-free-dcm-industry-ties.md#10",
+    "community_journalism/100reporters-grain-free-dcm-industry-ties.md#4",
+    "community_journalism/100reporters-grain-free-dcm-industry-ties.md#7",
+    "community_journalism/2020-fda-grain-free-dcm-continuing-nbc.md#0",
+    "community_journalism/2020-fda-grain-free-dcm-continuing-nbc.md#4",
+    "community_journalism/2024-01-10-npr-shelter-adoption-pace.md#7",
+    "community_journalism/2024-11-06-aurora-pit-bull-repeal-cpr.md#0",
+    "community_journalism/2024-11-06-aurora-pit-bull-repeal-cpr.md#4",
+    "community_journalism/2024-11-06-aurora-pit-bull-repeal-cpr.md#7",
+    "community_journalism/2025-04-10-wttw-chicago-shelter-overcrowding.md#2",
+    "community_journalism/2025-04-10-wttw-chicago-shelter-overcrowding.md#4",
+    "community_journalism/2025-04-10-wttw-chicago-shelter-overcrowding.md#5",
+    "community_journalism/2025-04-10-wttw-chicago-shelter-overcrowding.md#9",
+    "community_journalism/truth-about-pet-food-raw-review.md#6",
+    "community_journalism/truth-about-pet-food-raw-review.md#9",
+    "municipal_policy/avma-bsl-not-the-answer.md#4",
+    "municipal_policy/avma-bsl-not-the-answer.md#5",
+    "municipal_policy/calgary-rpob-47m2021.md#9",
+    "municipal_policy/denver-bsl-1989-enactment.md#7",
+    "municipal_policy/montreal-bsl-2016-enactment.md#7",
+    "municipal_policy/montreal-bsl-2016-enactment.md#8",
+    "municipal_policy/montreal-bsl-2018-repeal.md#0",
+    "municipal_policy/montreal-bsl-2018-repeal.md#7",
+    "municipal_policy/montreal-bsl-2018-repeal.md#9",
+    "nutrition_safety/2007-03-16-fda-melamine-pet-food-recall-initial-announcement.md#1",
+    "nutrition_safety/2007-03-16-fda-melamine-pet-food-recall-initial-announcement.md#12",
+    "nutrition_safety/2011-wsava-nutritional-assessment-guidelines.md#5",
+    "nutrition_safety/2011-wsava-nutritional-assessment-guidelines.md#8",
+    "nutrition_safety/2014-aafco-nutrient-profiles-cnes-proposed-revisions.md#8",
+    "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#1",
+    "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#10",
+    "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#4",
+    "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#8",
+    "nutrition_safety/2019-01-31-hills-vitamin-d-recall-announcement.md#4",
+    "nutrition_safety/2019-01-31-hills-vitamin-d-recall-announcement.md#5",
+    "nutrition_safety/2019-01-31-hills-vitamin-d-recall-announcement.md#9",
+    "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#0",
+    "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#1",
+    "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#3",
+    "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#8",
+    "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#9",
+    "nutrition_safety/2019-05-20-hills-vitamin-d-recall-expansion-may.md#0",
+    "nutrition_safety/2019-05-20-hills-vitamin-d-recall-expansion-may.md#2",
+    "nutrition_safety/2019-05-20-hills-vitamin-d-recall-expansion-may.md#8",
+    "nutrition_safety/2019-11-20-hills-pet-nutrition-fda-warning-letter.md#12",
+    "nutrition_safety/2019-11-20-hills-pet-nutrition-fda-warning-letter.md#4",
+    "nutrition_safety/2023-fda-paws-off-xylitol-dangerous-dogs.md#9",
+    "nutrition_safety/avma-raw-diet-policy.md#9",
+    "nutrition_safety/fda-aafco-complete-and-balanced.md#10",
+    "nutrition_safety/fda-grain-free-dcm-investigation.md#0",
+    "nutrition_safety/fda-grain-free-dcm-investigation.md#10",
+    "nutrition_safety/fda-grain-free-dcm-investigation.md#5",
+    "nutrition_safety/fda-grain-free-dcm-investigation.md#6",
+    "veterinary_research/1996-06-brourman-gdv-perioperative-mortality.md#4",
+    "veterinary_research/1996-06-brourman-gdv-perioperative-mortality.md#8",
+    "veterinary_research/2017-parker-cell-reports-dog-breed-clades.md#3",
+    "veterinary_research/2017-parker-cell-reports-dog-breed-clades.md#8",
+    "veterinary_research/2018-07-fda-dcm-investigation.md#0",
+    "veterinary_research/2018-08-cdc-brucellosis-canis-public-health.md#4",
+    "veterinary_research/2018-08-cdc-brucellosis-canis-public-health.md#8",
+    "veterinary_research/2018-11-tufts-petfoodology-beg-dcm.md#10",
+    "veterinary_research/2018-11-tufts-petfoodology-beg-dcm.md#4",
+    "veterinary_research/2019-06-fda-dcm-third-status-report.md#0",
+    "veterinary_research/2019-06-fda-dcm-third-status-report.md#10",
+    "veterinary_research/2019-06-fda-dcm-third-status-report.md#11",
+    "veterinary_research/2022-03-freeman-jvim-prospective-dcm-diet.md#12",
+    "veterinary_research/2022-03-freeman-jvim-prospective-dcm-diet.md#4",
+    "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#10",
+    "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#2",
+    "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#4",
+    "veterinary_research/2023-11-acvim-leptospirosis-consensus.md#9"
+  ],
+  "chunk_size": 1000,
+  "questions": 66,
+  "affected_questions": 50,
+  "questions_with_unreachable_sources": 0,
+  "rows": [
+    {
+      "id": "q01_fda_dcm_investigation_year",
+      "gold_chunks": 145,
+      "gold_dropped": 35,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#1",
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#10",
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#4",
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#7",
+        "community_journalism/2020-fda-grain-free-dcm-continuing-nbc.md#0",
+        "community_journalism/2020-fda-grain-free-dcm-continuing-nbc.md#4",
+        "municipal_policy/montreal-bsl-2016-enactment.md#7",
+        "nutrition_safety/2007-03-16-fda-melamine-pet-food-recall-initial-announcement.md#1",
+        "nutrition_safety/2007-03-16-fda-melamine-pet-food-recall-initial-announcement.md#12",
+        "nutrition_safety/2011-wsava-nutritional-assessment-guidelines.md#5",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#1",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#10",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#4",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#8",
+        "nutrition_safety/2019-01-31-hills-vitamin-d-recall-announcement.md#5",
+        "nutrition_safety/2019-01-31-hills-vitamin-d-recall-announcement.md#9",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#8",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#9",
+        "nutrition_safety/2019-05-20-hills-vitamin-d-recall-expansion-may.md#8",
+        "nutrition_safety/2019-11-20-hills-pet-nutrition-fda-warning-letter.md#12",
+        "nutrition_safety/2019-11-20-hills-pet-nutrition-fda-warning-letter.md#4",
+        "nutrition_safety/2023-fda-paws-off-xylitol-dangerous-dogs.md#9",
+        "nutrition_safety/fda-aafco-complete-and-balanced.md#10",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#0",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#10",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#5",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#6",
+        "veterinary_research/2018-07-fda-dcm-investigation.md#0",
+        "veterinary_research/2018-08-cdc-brucellosis-canis-public-health.md#4",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#0",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#10",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#11",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#10",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#2",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#4"
+      ]
+    },
+    {
+      "id": "q02_hills_recall_announcement_date",
+      "gold_chunks": 35,
+      "gold_dropped": 14,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "nutrition_safety/2007-03-16-fda-melamine-pet-food-recall-initial-announcement.md#1",
+        "nutrition_safety/2019-01-31-hills-vitamin-d-recall-announcement.md#4",
+        "nutrition_safety/2019-01-31-hills-vitamin-d-recall-announcement.md#5",
+        "nutrition_safety/2019-01-31-hills-vitamin-d-recall-announcement.md#9",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#0",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#1",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#3",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#8",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#9",
+        "nutrition_safety/2019-05-20-hills-vitamin-d-recall-expansion-may.md#0",
+        "nutrition_safety/2019-05-20-hills-vitamin-d-recall-expansion-may.md#2",
+        "nutrition_safety/2019-05-20-hills-vitamin-d-recall-expansion-may.md#8",
+        "nutrition_safety/2019-11-20-hills-pet-nutrition-fda-warning-letter.md#12",
+        "nutrition_safety/2019-11-20-hills-pet-nutrition-fda-warning-letter.md#4"
+      ]
+    },
+    {
+      "id": "q03_schenkel_paper_subject",
+      "gold_chunks": 20,
+      "gold_dropped": 2,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "behavioral_research/1947-schenkel-expression-studies-wolves.md#7",
+        "behavioral_research/1999-mech-alpha-status-self-correction.md#5"
+      ]
+    },
+    {
+      "id": "q04_aurora_pit_bull_repeal_year",
+      "gold_chunks": 64,
+      "gold_dropped": 8,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "breed_standards/akc-american-staffordshire-terrier.md#5",
+        "breed_standards/ukc-american-pit-bull-terrier.md#6",
+        "breed_standards/ukc-american-pit-bull-terrier.md#8",
+        "community_journalism/2024-11-06-aurora-pit-bull-repeal-cpr.md#0",
+        "community_journalism/2024-11-06-aurora-pit-bull-repeal-cpr.md#4",
+        "community_journalism/2024-11-06-aurora-pit-bull-repeal-cpr.md#7",
+        "municipal_policy/montreal-bsl-2018-repeal.md#0",
+        "municipal_policy/montreal-bsl-2018-repeal.md#9"
+      ]
+    },
+    {
+      "id": "q05_dominance_theory_chain_authors",
+      "gold_chunks": 41,
+      "gold_dropped": 2,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "behavioral_research/1947-schenkel-expression-studies-wolves.md#7",
+        "behavioral_research/1999-mech-alpha-status-self-correction.md#5"
+      ]
+    },
+    {
+      "id": "q06_dcm_investigation_research_chain",
+      "gold_chunks": 152,
+      "gold_dropped": 37,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#1",
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#10",
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#4",
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#7",
+        "community_journalism/2020-fda-grain-free-dcm-continuing-nbc.md#0",
+        "community_journalism/2020-fda-grain-free-dcm-continuing-nbc.md#4",
+        "municipal_policy/montreal-bsl-2016-enactment.md#7",
+        "nutrition_safety/2007-03-16-fda-melamine-pet-food-recall-initial-announcement.md#1",
+        "nutrition_safety/2007-03-16-fda-melamine-pet-food-recall-initial-announcement.md#12",
+        "nutrition_safety/2011-wsava-nutritional-assessment-guidelines.md#5",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#1",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#10",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#4",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#8",
+        "nutrition_safety/2019-01-31-hills-vitamin-d-recall-announcement.md#5",
+        "nutrition_safety/2019-01-31-hills-vitamin-d-recall-announcement.md#9",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#8",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#9",
+        "nutrition_safety/2019-05-20-hills-vitamin-d-recall-expansion-may.md#8",
+        "nutrition_safety/2019-11-20-hills-pet-nutrition-fda-warning-letter.md#12",
+        "nutrition_safety/2019-11-20-hills-pet-nutrition-fda-warning-letter.md#4",
+        "nutrition_safety/2023-fda-paws-off-xylitol-dangerous-dogs.md#9",
+        "nutrition_safety/fda-aafco-complete-and-balanced.md#10",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#0",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#10",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#5",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#6",
+        "veterinary_research/2018-07-fda-dcm-investigation.md#0",
+        "veterinary_research/2018-08-cdc-brucellosis-canis-public-health.md#4",
+        "veterinary_research/2018-11-tufts-petfoodology-beg-dcm.md#10",
+        "veterinary_research/2018-11-tufts-petfoodology-beg-dcm.md#4",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#0",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#10",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#11",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#10",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#2",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#4"
+      ]
+    },
+    {
+      "id": "q07_hills_recall_lifecycle",
+      "gold_chunks": 48,
+      "gold_dropped": 16,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "nutrition_safety/2007-03-16-fda-melamine-pet-food-recall-initial-announcement.md#1",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#10",
+        "nutrition_safety/2019-01-31-hills-vitamin-d-recall-announcement.md#4",
+        "nutrition_safety/2019-01-31-hills-vitamin-d-recall-announcement.md#5",
+        "nutrition_safety/2019-01-31-hills-vitamin-d-recall-announcement.md#9",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#0",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#1",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#3",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#8",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#9",
+        "nutrition_safety/2019-05-20-hills-vitamin-d-recall-expansion-may.md#0",
+        "nutrition_safety/2019-05-20-hills-vitamin-d-recall-expansion-may.md#2",
+        "nutrition_safety/2019-05-20-hills-vitamin-d-recall-expansion-may.md#8",
+        "nutrition_safety/2019-11-20-hills-pet-nutrition-fda-warning-letter.md#12",
+        "nutrition_safety/2019-11-20-hills-pet-nutrition-fda-warning-letter.md#4",
+        "veterinary_research/2022-03-freeman-jvim-prospective-dcm-diet.md#12"
+      ]
+    },
+    {
+      "id": "q08_grain_free_dcm_causal_status",
+      "gold_chunks": 147,
+      "gold_dropped": 35,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#1",
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#10",
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#4",
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#7",
+        "community_journalism/2020-fda-grain-free-dcm-continuing-nbc.md#0",
+        "community_journalism/2020-fda-grain-free-dcm-continuing-nbc.md#4",
+        "municipal_policy/montreal-bsl-2016-enactment.md#7",
+        "nutrition_safety/2007-03-16-fda-melamine-pet-food-recall-initial-announcement.md#1",
+        "nutrition_safety/2007-03-16-fda-melamine-pet-food-recall-initial-announcement.md#12",
+        "nutrition_safety/2011-wsava-nutritional-assessment-guidelines.md#5",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#1",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#10",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#4",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#8",
+        "nutrition_safety/2019-01-31-hills-vitamin-d-recall-announcement.md#5",
+        "nutrition_safety/2019-01-31-hills-vitamin-d-recall-announcement.md#9",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#8",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#9",
+        "nutrition_safety/2019-05-20-hills-vitamin-d-recall-expansion-may.md#8",
+        "nutrition_safety/2019-11-20-hills-pet-nutrition-fda-warning-letter.md#12",
+        "nutrition_safety/2019-11-20-hills-pet-nutrition-fda-warning-letter.md#4",
+        "nutrition_safety/2023-fda-paws-off-xylitol-dangerous-dogs.md#9",
+        "nutrition_safety/fda-aafco-complete-and-balanced.md#10",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#0",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#10",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#5",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#6",
+        "veterinary_research/2018-07-fda-dcm-investigation.md#0",
+        "veterinary_research/2018-11-tufts-petfoodology-beg-dcm.md#10",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#0",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#10",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#11",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#10",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#2",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#4"
+      ]
+    },
+    {
+      "id": "q09_alpha_wolf_dominance_framing_status",
+      "gold_chunks": 41,
+      "gold_dropped": 2,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "behavioral_research/1947-schenkel-expression-studies-wolves.md#7",
+        "behavioral_research/1999-mech-alpha-status-self-correction.md#5"
+      ]
+    },
+    {
+      "id": "q10_pit_bull_apbt_amstaff_relationship",
+      "gold_chunks": 140,
+      "gold_dropped": 21,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "breed_standards/akc-american-staffordshire-terrier.md#4",
+        "breed_standards/akc-american-staffordshire-terrier.md#5",
+        "breed_standards/akc-danish-swedish-farmdog-202nd-recognition-2025.md#7",
+        "breed_standards/akc-foundation-stock-service.md#14",
+        "breed_standards/akc-foundation-stock-service.md#15",
+        "breed_standards/akc-foundation-stock-service.md#8",
+        "breed_standards/akc-miscellaneous-class.md#0",
+        "breed_standards/akc-miscellaneous-class.md#7",
+        "breed_standards/akc-seven-group-taxonomy.md#14",
+        "breed_standards/akc-seven-group-taxonomy.md#5",
+        "breed_standards/akc-seven-group-taxonomy.md#8",
+        "breed_standards/fci-akc-kennel-club-comparative-structure.md#9",
+        "breed_standards/parson-russell-terrier-prtaa.md#2",
+        "breed_standards/parson-russell-terrier-prtaa.md#8",
+        "breed_standards/parson-russell-terrier-prtaa.md#9",
+        "breed_standards/royal-kennel-club-german-shepherd-dog.md#6",
+        "breed_standards/royal-kennel-club-german-shepherd-dog.md#9",
+        "breed_standards/ukc-american-pit-bull-terrier.md#6",
+        "breed_standards/ukc-american-pit-bull-terrier.md#8",
+        "breed_standards/vertebrate-breed-ontology-paper.md#7",
+        "community_journalism/2024-11-06-aurora-pit-bull-repeal-cpr.md#4"
+      ]
+    },
+    {
+      "id": "q11_gsd_alsatian_alias",
+      "gold_chunks": 43,
+      "gold_dropped": 6,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "breed_standards/akc-seven-group-taxonomy.md#8",
+        "breed_standards/royal-kennel-club-german-shepherd-dog.md#0",
+        "breed_standards/royal-kennel-club-german-shepherd-dog.md#6",
+        "breed_standards/royal-kennel-club-german-shepherd-dog.md#9",
+        "breed_standards/uk-kennel-club-seven-groups.md#10",
+        "breed_standards/uk-kennel-club-seven-groups.md#2"
+      ]
+    },
+    {
+      "id": "q12_apbt_alias",
+      "gold_chunks": 36,
+      "gold_dropped": 5,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "breed_standards/akc-american-staffordshire-terrier.md#5",
+        "breed_standards/ukc-american-pit-bull-terrier.md#6",
+        "breed_standards/ukc-american-pit-bull-terrier.md#8",
+        "breed_standards/vertebrate-breed-ontology-paper.md#7",
+        "community_journalism/2024-11-06-aurora-pit-bull-repeal-cpr.md#4"
+      ]
+    },
+    {
+      "id": "q13_beg_diet_alias",
+      "gold_chunks": 59,
+      "gold_dropped": 11,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#1",
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#10",
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#7",
+        "community_journalism/2020-fda-grain-free-dcm-continuing-nbc.md#0",
+        "community_journalism/2020-fda-grain-free-dcm-continuing-nbc.md#4",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#10",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#5",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#6",
+        "veterinary_research/2018-11-tufts-petfoodology-beg-dcm.md#10",
+        "veterinary_research/2018-11-tufts-petfoodology-beg-dcm.md#4",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#2"
+      ]
+    },
+    {
+      "id": "q14_montreal_bsl_lifecycle",
+      "gold_chunks": 124,
+      "gold_dropped": 28,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "breed_standards/royal-kennel-club-german-shepherd-dog.md#0",
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#1",
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#10",
+        "community_journalism/2020-fda-grain-free-dcm-continuing-nbc.md#4",
+        "community_journalism/2024-11-06-aurora-pit-bull-repeal-cpr.md#0",
+        "community_journalism/2024-11-06-aurora-pit-bull-repeal-cpr.md#4",
+        "community_journalism/2024-11-06-aurora-pit-bull-repeal-cpr.md#7",
+        "municipal_policy/montreal-bsl-2016-enactment.md#7",
+        "municipal_policy/montreal-bsl-2016-enactment.md#8",
+        "municipal_policy/montreal-bsl-2018-repeal.md#0",
+        "municipal_policy/montreal-bsl-2018-repeal.md#7",
+        "municipal_policy/montreal-bsl-2018-repeal.md#9",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#1",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#10",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#4",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#0",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#10",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#5",
+        "veterinary_research/2018-07-fda-dcm-investigation.md#0",
+        "veterinary_research/2018-08-cdc-brucellosis-canis-public-health.md#4",
+        "veterinary_research/2018-08-cdc-brucellosis-canis-public-health.md#8",
+        "veterinary_research/2018-11-tufts-petfoodology-beg-dcm.md#10",
+        "veterinary_research/2018-11-tufts-petfoodology-beg-dcm.md#4",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#10",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#11",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#10",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#2",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#4"
+      ]
+    },
+    {
+      "id": "q15_dominance_theory_supersession",
+      "gold_chunks": 39,
+      "gold_dropped": 2,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "behavioral_research/1947-schenkel-expression-studies-wolves.md#7",
+        "behavioral_research/1999-mech-alpha-status-self-correction.md#5"
+      ]
+    },
+    {
+      "id": "q16_fda_dcm_investigation_status_progression",
+      "gold_chunks": 214,
+      "gold_dropped": 49,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#1",
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#10",
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#4",
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#7",
+        "community_journalism/2020-fda-grain-free-dcm-continuing-nbc.md#0",
+        "community_journalism/2020-fda-grain-free-dcm-continuing-nbc.md#4",
+        "municipal_policy/montreal-bsl-2016-enactment.md#7",
+        "municipal_policy/montreal-bsl-2018-repeal.md#0",
+        "municipal_policy/montreal-bsl-2018-repeal.md#9",
+        "nutrition_safety/2007-03-16-fda-melamine-pet-food-recall-initial-announcement.md#1",
+        "nutrition_safety/2007-03-16-fda-melamine-pet-food-recall-initial-announcement.md#12",
+        "nutrition_safety/2011-wsava-nutritional-assessment-guidelines.md#5",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#1",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#10",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#4",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#8",
+        "nutrition_safety/2019-01-31-hills-vitamin-d-recall-announcement.md#4",
+        "nutrition_safety/2019-01-31-hills-vitamin-d-recall-announcement.md#5",
+        "nutrition_safety/2019-01-31-hills-vitamin-d-recall-announcement.md#9",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#0",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#1",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#3",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#8",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#9",
+        "nutrition_safety/2019-05-20-hills-vitamin-d-recall-expansion-may.md#0",
+        "nutrition_safety/2019-05-20-hills-vitamin-d-recall-expansion-may.md#2",
+        "nutrition_safety/2019-05-20-hills-vitamin-d-recall-expansion-may.md#8",
+        "nutrition_safety/2019-11-20-hills-pet-nutrition-fda-warning-letter.md#12",
+        "nutrition_safety/2019-11-20-hills-pet-nutrition-fda-warning-letter.md#4",
+        "nutrition_safety/2023-fda-paws-off-xylitol-dangerous-dogs.md#9",
+        "nutrition_safety/fda-aafco-complete-and-balanced.md#10",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#0",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#10",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#5",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#6",
+        "veterinary_research/2018-07-fda-dcm-investigation.md#0",
+        "veterinary_research/2018-08-cdc-brucellosis-canis-public-health.md#4",
+        "veterinary_research/2018-08-cdc-brucellosis-canis-public-health.md#8",
+        "veterinary_research/2018-11-tufts-petfoodology-beg-dcm.md#10",
+        "veterinary_research/2018-11-tufts-petfoodology-beg-dcm.md#4",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#0",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#10",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#11",
+        "veterinary_research/2022-03-freeman-jvim-prospective-dcm-diet.md#12",
+        "veterinary_research/2022-03-freeman-jvim-prospective-dcm-diet.md#4",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#10",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#2",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#4",
+        "veterinary_research/2023-11-acvim-leptospirosis-consensus.md#9"
+      ]
+    },
+    {
+      "id": "q17_calgary_pet_ownership_model",
+      "gold_chunks": 22,
+      "gold_dropped": 2,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "municipal_policy/calgary-rpob-47m2021.md#9",
+        "municipal_policy/montreal-bsl-2018-repeal.md#7"
+      ]
+    },
+    {
+      "id": "q18_canine_dcm_reporting_volume",
+      "gold_chunks": 159,
+      "gold_dropped": 38,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#1",
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#10",
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#4",
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#7",
+        "community_journalism/2020-fda-grain-free-dcm-continuing-nbc.md#0",
+        "community_journalism/2020-fda-grain-free-dcm-continuing-nbc.md#4",
+        "community_journalism/2024-11-06-aurora-pit-bull-repeal-cpr.md#4",
+        "community_journalism/2025-04-10-wttw-chicago-shelter-overcrowding.md#2",
+        "community_journalism/2025-04-10-wttw-chicago-shelter-overcrowding.md#5",
+        "municipal_policy/montreal-bsl-2016-enactment.md#7",
+        "nutrition_safety/2007-03-16-fda-melamine-pet-food-recall-initial-announcement.md#1",
+        "nutrition_safety/2007-03-16-fda-melamine-pet-food-recall-initial-announcement.md#12",
+        "nutrition_safety/2011-wsava-nutritional-assessment-guidelines.md#5",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#1",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#10",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#4",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#8",
+        "nutrition_safety/2019-01-31-hills-vitamin-d-recall-announcement.md#5",
+        "nutrition_safety/2019-01-31-hills-vitamin-d-recall-announcement.md#9",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#8",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#9",
+        "nutrition_safety/2019-05-20-hills-vitamin-d-recall-expansion-may.md#8",
+        "nutrition_safety/2019-11-20-hills-pet-nutrition-fda-warning-letter.md#12",
+        "nutrition_safety/2019-11-20-hills-pet-nutrition-fda-warning-letter.md#4",
+        "nutrition_safety/2023-fda-paws-off-xylitol-dangerous-dogs.md#9",
+        "nutrition_safety/fda-aafco-complete-and-balanced.md#10",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#0",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#10",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#5",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#6",
+        "veterinary_research/2018-07-fda-dcm-investigation.md#0",
+        "veterinary_research/2018-08-cdc-brucellosis-canis-public-health.md#4",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#0",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#10",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#11",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#10",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#2",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#4"
+      ]
+    },
+    {
+      "id": "q19_raw_pet_food_pathogen_rates",
+      "gold_chunks": 29,
+      "gold_dropped": 6,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "behavioral_research/1999-mech-alpha-status-self-correction.md#5",
+        "community_journalism/2020-fda-grain-free-dcm-continuing-nbc.md#0",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#1",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#10",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#4",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#8"
+      ]
+    },
+    {
+      "id": "q20_brucellosis_treatment_outcome",
+      "gold_chunks": 6,
+      "gold_dropped": 1,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "veterinary_research/2018-08-cdc-brucellosis-canis-public-health.md#4"
+      ]
+    },
+    {
+      "id": "q21_gdv_surgical_prognostic_factors",
+      "gold_chunks": 8,
+      "gold_dropped": 2,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "veterinary_research/1996-06-brourman-gdv-perioperative-mortality.md#4",
+        "veterinary_research/1996-06-brourman-gdv-perioperative-mortality.md#8"
+      ]
+    },
+    {
+      "id": "q22_domination_training_rejected_why",
+      "gold_chunks": 16,
+      "gold_dropped": 1,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "behavioral_research/1999-mech-alpha-status-self-correction.md#5"
+      ]
+    },
+    {
+      "id": "q23_dognition_cognitive_aging_hypothesis",
+      "gold_chunks": 11,
+      "gold_dropped": 1,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "behavioral_research/2020-watowich-dognition-cognitive-aging-uniform-trajectory.md#5"
+      ]
+    },
+    {
+      "id": "q24_safer_assessment_instrument_limits",
+      "gold_chunks": 11,
+      "gold_dropped": 1,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "behavioral_research/2012-bollen-horowitz-safer-validity-limits.md#8"
+      ]
+    },
+    {
+      "id": "q25_leptospirosis_vaccine_serovar_recommendation",
+      "gold_chunks": 15,
+      "gold_dropped": 1,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "municipal_policy/montreal-bsl-2018-repeal.md#7"
+      ]
+    },
+    {
+      "id": "q26_avsab_aspsa_safer_endorsement_contradiction",
+      "gold_chunks": 8,
+      "gold_dropped": 1,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "behavioral_research/2012-bollen-horowitz-safer-validity-limits.md#8"
+      ]
+    },
+    {
+      "id": "q27_fda_dcm_framing_evolution",
+      "gold_chunks": 148,
+      "gold_dropped": 40,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#1",
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#10",
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#7",
+        "community_journalism/2020-fda-grain-free-dcm-continuing-nbc.md#0",
+        "community_journalism/2020-fda-grain-free-dcm-continuing-nbc.md#4",
+        "municipal_policy/montreal-bsl-2016-enactment.md#7",
+        "municipal_policy/montreal-bsl-2018-repeal.md#0",
+        "municipal_policy/montreal-bsl-2018-repeal.md#9",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#1",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#10",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#4",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#8",
+        "nutrition_safety/2019-01-31-hills-vitamin-d-recall-announcement.md#4",
+        "nutrition_safety/2019-01-31-hills-vitamin-d-recall-announcement.md#5",
+        "nutrition_safety/2019-01-31-hills-vitamin-d-recall-announcement.md#9",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#0",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#1",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#3",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#8",
+        "nutrition_safety/2019-03-20-hills-vitamin-d-recall-expansion-march.md#9",
+        "nutrition_safety/2019-05-20-hills-vitamin-d-recall-expansion-may.md#0",
+        "nutrition_safety/2019-05-20-hills-vitamin-d-recall-expansion-may.md#2",
+        "nutrition_safety/2019-05-20-hills-vitamin-d-recall-expansion-may.md#8",
+        "nutrition_safety/2019-11-20-hills-pet-nutrition-fda-warning-letter.md#12",
+        "nutrition_safety/2019-11-20-hills-pet-nutrition-fda-warning-letter.md#4",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#0",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#10",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#5",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#6",
+        "veterinary_research/2018-07-fda-dcm-investigation.md#0",
+        "veterinary_research/2018-08-cdc-brucellosis-canis-public-health.md#4",
+        "veterinary_research/2018-08-cdc-brucellosis-canis-public-health.md#8",
+        "veterinary_research/2018-11-tufts-petfoodology-beg-dcm.md#10",
+        "veterinary_research/2018-11-tufts-petfoodology-beg-dcm.md#4",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#0",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#10",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#11",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#10",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#2",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#4"
+      ]
+    },
+    {
+      "id": "q28_small_breed_lepto_vaccine_risk_reversal",
+      "gold_chunks": 14,
+      "gold_dropped": 0,
+      "affected": false,
+      "unreachable_sources": [],
+      "dropped_from": []
+    },
+    {
+      "id": "q29_dominance_theory_endorsement_status",
+      "gold_chunks": 35,
+      "gold_dropped": 2,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "behavioral_research/1947-schenkel-expression-studies-wolves.md#7",
+        "behavioral_research/1999-mech-alpha-status-self-correction.md#5"
+      ]
+    },
+    {
+      "id": "q30_alpha_wolf_family_pack_model_contradiction",
+      "gold_chunks": 11,
+      "gold_dropped": 1,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "behavioral_research/1999-mech-alpha-status-self-correction.md#5"
+      ]
+    },
+    {
+      "id": "q31_apbt_kennel_club_registration_variants",
+      "gold_chunks": 58,
+      "gold_dropped": 8,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "breed_standards/akc-american-staffordshire-terrier.md#5",
+        "breed_standards/fci-akc-kennel-club-comparative-structure.md#9",
+        "breed_standards/fci-ten-group-nomenclature.md#12",
+        "breed_standards/fci-ten-group-nomenclature.md#7",
+        "breed_standards/ukc-american-pit-bull-terrier.md#6",
+        "breed_standards/ukc-american-pit-bull-terrier.md#8",
+        "breed_standards/vertebrate-breed-ontology-paper.md#7",
+        "community_journalism/2024-11-06-aurora-pit-bull-repeal-cpr.md#4"
+      ]
+    },
+    {
+      "id": "q32_calgary_model_vs_bsl",
+      "gold_chunks": 34,
+      "gold_dropped": 6,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "municipal_policy/calgary-rpob-47m2021.md#9",
+        "municipal_policy/montreal-bsl-2016-enactment.md#7",
+        "municipal_policy/montreal-bsl-2016-enactment.md#8",
+        "municipal_policy/montreal-bsl-2018-repeal.md#0",
+        "municipal_policy/montreal-bsl-2018-repeal.md#7",
+        "municipal_policy/montreal-bsl-2018-repeal.md#9"
+      ]
+    },
+    {
+      "id": "q33_fda_raw_pet_food_guidance_supersession",
+      "gold_chunks": 147,
+      "gold_dropped": 27,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "behavioral_research/1999-mech-alpha-status-self-correction.md#5",
+        "breed_standards/parson-russell-terrier-prtaa.md#9",
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#1",
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#10",
+        "community_journalism/2020-fda-grain-free-dcm-continuing-nbc.md#0",
+        "community_journalism/2020-fda-grain-free-dcm-continuing-nbc.md#4",
+        "municipal_policy/montreal-bsl-2016-enactment.md#7",
+        "municipal_policy/montreal-bsl-2018-repeal.md#0",
+        "municipal_policy/montreal-bsl-2018-repeal.md#7",
+        "municipal_policy/montreal-bsl-2018-repeal.md#9",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#1",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#10",
+        "nutrition_safety/2018-02-22-fda-raw-pet-food-safety-study.md#4",
+        "nutrition_safety/2019-11-20-hills-pet-nutrition-fda-warning-letter.md#4",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#0",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#10",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#5",
+        "veterinary_research/2018-07-fda-dcm-investigation.md#0",
+        "veterinary_research/2018-08-cdc-brucellosis-canis-public-health.md#4",
+        "veterinary_research/2018-08-cdc-brucellosis-canis-public-health.md#8",
+        "veterinary_research/2018-11-tufts-petfoodology-beg-dcm.md#10",
+        "veterinary_research/2018-11-tufts-petfoodology-beg-dcm.md#4",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#10",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#11",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#10",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#2",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#4"
+      ]
+    },
+    {
+      "id": "q34_denver_bsl_lifecycle_enactment_repeal",
+      "gold_chunks": 24,
+      "gold_dropped": 3,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "community_journalism/2025-04-10-wttw-chicago-shelter-overcrowding.md#2",
+        "community_journalism/2025-04-10-wttw-chicago-shelter-overcrowding.md#5",
+        "municipal_policy/denver-bsl-1989-enactment.md#7"
+      ]
+    },
+    {
+      "id": "q35_montreal_bsl_lifecycle_enactment_repeal",
+      "gold_chunks": 50,
+      "gold_dropped": 7,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "community_journalism/2024-11-06-aurora-pit-bull-repeal-cpr.md#0",
+        "community_journalism/2024-11-06-aurora-pit-bull-repeal-cpr.md#4",
+        "community_journalism/2024-11-06-aurora-pit-bull-repeal-cpr.md#7",
+        "municipal_policy/denver-bsl-1989-enactment.md#7",
+        "municipal_policy/montreal-bsl-2016-enactment.md#7",
+        "municipal_policy/montreal-bsl-2016-enactment.md#8",
+        "municipal_policy/montreal-bsl-2018-repeal.md#7"
+      ]
+    },
+    {
+      "id": "q36_mid_america_recall_escalation_timeline",
+      "gold_chunks": 6,
+      "gold_dropped": 0,
+      "affected": false,
+      "unreachable_sources": [],
+      "dropped_from": []
+    },
+    {
+      "id": "q37_akc_fss_ungrouped",
+      "gold_chunks": 17,
+      "gold_dropped": 3,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "breed_standards/akc-foundation-stock-service.md#15",
+        "breed_standards/akc-foundation-stock-service.md#8",
+        "breed_standards/akc-miscellaneous-class.md#7"
+      ]
+    },
+    {
+      "id": "q38_akc_miscellaneous_status",
+      "gold_chunks": 18,
+      "gold_dropped": 2,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "breed_standards/akc-miscellaneous-class.md#0",
+        "breed_standards/akc-miscellaneous-class.md#7"
+      ]
+    },
+    {
+      "id": "q39_dadis_coverage_gap",
+      "gold_chunks": 13,
+      "gold_dropped": 0,
+      "affected": false,
+      "unreachable_sources": [],
+      "dropped_from": []
+    },
+    {
+      "id": "q40_vbo_sources_absent_registry",
+      "gold_chunks": 12,
+      "gold_dropped": 2,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "breed_standards/vertebrate-breed-ontology-paper.md#11",
+        "breed_standards/vertebrate-breed-ontology-paper.md#7"
+      ]
+    },
+    {
+      "id": "q41_akc_seven_groups",
+      "gold_chunks": 18,
+      "gold_dropped": 3,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "breed_standards/akc-seven-group-taxonomy.md#5",
+        "breed_standards/akc-seven-group-taxonomy.md#8",
+        "breed_standards/uk-kennel-club-seven-groups.md#2"
+      ]
+    },
+    {
+      "id": "q42_fci_vs_akc_cardinality",
+      "gold_chunks": 169,
+      "gold_dropped": 27,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "behavioral_research/1999-mech-alpha-status-self-correction.md#5",
+        "breed_standards/akc-american-staffordshire-terrier.md#5",
+        "breed_standards/akc-foundation-stock-service.md#14",
+        "breed_standards/fci-ten-group-nomenclature.md#7",
+        "breed_standards/parson-russell-terrier-prtaa.md#2",
+        "breed_standards/royal-kennel-club-german-shepherd-dog.md#6",
+        "community_journalism/100reporters-grain-free-dcm-industry-ties.md#7",
+        "municipal_policy/calgary-rpob-47m2021.md#9",
+        "municipal_policy/denver-bsl-1989-enactment.md#7",
+        "municipal_policy/montreal-bsl-2016-enactment.md#7",
+        "nutrition_safety/2007-03-16-fda-melamine-pet-food-recall-initial-announcement.md#1",
+        "nutrition_safety/2011-wsava-nutritional-assessment-guidelines.md#5",
+        "nutrition_safety/2011-wsava-nutritional-assessment-guidelines.md#8",
+        "nutrition_safety/2014-aafco-nutrient-profiles-cnes-proposed-revisions.md#8",
+        "nutrition_safety/2019-01-31-hills-vitamin-d-recall-announcement.md#5",
+        "nutrition_safety/2019-11-20-hills-pet-nutrition-fda-warning-letter.md#12",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#0",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#10",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#5",
+        "nutrition_safety/fda-grain-free-dcm-investigation.md#6",
+        "veterinary_research/2018-07-fda-dcm-investigation.md#0",
+        "veterinary_research/2018-08-cdc-brucellosis-canis-public-health.md#4",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#0",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#10",
+        "veterinary_research/2019-06-fda-dcm-third-status-report.md#11",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#10",
+        "veterinary_research/2022-11-fda-qa-non-hereditary-dcm.md#2"
+      ]
+    },
+    {
+      "id": "q43_ukc_label_mapping",
+      "gold_chunks": 24,
+      "gold_dropped": 3,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "breed_standards/akc-seven-group-taxonomy.md#8",
+        "breed_standards/uk-kennel-club-seven-groups.md#10",
+        "breed_standards/uk-kennel-club-seven-groups.md#2"
+      ]
+    },
+    {
+      "id": "q44_vbo_naming_convention",
+      "gold_chunks": 13,
+      "gold_dropped": 2,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "breed_standards/vertebrate-breed-ontology-paper.md#11",
+        "breed_standards/vertebrate-breed-ontology-paper.md#7"
+      ]
+    },
+    {
+      "id": "q45_aafco_life_stage_profiles",
+      "gold_chunks": 2,
+      "gold_dropped": 0,
+      "affected": false,
+      "unreachable_sources": [],
+      "dropped_from": []
+    },
+    {
+      "id": "q46_alpha_wolf_self_contradiction",
+      "gold_chunks": 3,
+      "gold_dropped": 0,
+      "affected": false,
+      "unreachable_sources": [],
+      "dropped_from": []
+    },
+    {
+      "id": "q47_jack_parson_russell_identity",
+      "gold_chunks": 7,
+      "gold_dropped": 1,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "breed_standards/parson-russell-terrier-prtaa.md#2"
+      ]
+    },
+    {
+      "id": "q48_grain_free_dcm_causation",
+      "gold_chunks": 6,
+      "gold_dropped": 0,
+      "affected": false,
+      "unreachable_sources": [],
+      "dropped_from": []
+    },
+    {
+      "id": "q49_raw_diet_relative_risk",
+      "gold_chunks": 3,
+      "gold_dropped": 0,
+      "affected": false,
+      "unreachable_sources": [],
+      "dropped_from": []
+    },
+    {
+      "id": "q50_breed_predicts_bite_risk",
+      "gold_chunks": 5,
+      "gold_dropped": 2,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "municipal_policy/avma-bsl-not-the-answer.md#4",
+        "municipal_policy/avma-bsl-not-the-answer.md#5"
+      ]
+    },
+    {
+      "id": "q_avma_breed_sole_predictor",
+      "gold_chunks": 20,
+      "gold_dropped": 1,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "municipal_policy/avma-bsl-not-the-answer.md#4"
+      ]
+    },
+    {
+      "id": "q_avma_cdc_bsl_multihop",
+      "gold_chunks": 53,
+      "gold_dropped": 5,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "behavioral_research/sacks-javma-2000-fatal-attacks-breed.md#9",
+        "municipal_policy/avma-bsl-not-the-answer.md#4",
+        "municipal_policy/avma-bsl-not-the-answer.md#5",
+        "veterinary_research/2018-08-cdc-brucellosis-canis-public-health.md#4",
+        "veterinary_research/2018-08-cdc-brucellosis-canis-public-health.md#8"
+      ]
+    },
+    {
+      "id": "q_aafco_tryptophan_growth_minimum",
+      "gold_chunks": 4,
+      "gold_dropped": 0,
+      "affected": false,
+      "unreachable_sources": [],
+      "dropped_from": []
+    },
+    {
+      "id": "q_aafco_nrc_yardstick",
+      "gold_chunks": 5,
+      "gold_dropped": 0,
+      "affected": false,
+      "unreachable_sources": [],
+      "dropped_from": []
+    },
+    {
+      "id": "q_parker_clades_count",
+      "gold_chunks": 3,
+      "gold_dropped": 0,
+      "affected": false,
+      "unreachable_sources": [],
+      "dropped_from": []
+    },
+    {
+      "id": "q_parker_authors_affiliation",
+      "gold_chunks": 3,
+      "gold_dropped": 0,
+      "affected": false,
+      "unreachable_sources": [],
+      "dropped_from": []
+    },
+    {
+      "id": "q_wsava_fifth_vital_assessment",
+      "gold_chunks": 5,
+      "gold_dropped": 1,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "nutrition_safety/2011-wsava-nutritional-assessment-guidelines.md#5"
+      ]
+    },
+    {
+      "id": "q_wsava_bcs_goal_range",
+      "gold_chunks": 7,
+      "gold_dropped": 1,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "nutrition_safety/2011-wsava-nutritional-assessment-guidelines.md#5"
+      ]
+    },
+    {
+      "id": "q_nut_xylitol_alias_wood_sugar",
+      "gold_chunks": 5,
+      "gold_dropped": 0,
+      "affected": false,
+      "unreachable_sources": [],
+      "dropped_from": []
+    },
+    {
+      "id": "q_nut_xylitol_lookup_products",
+      "gold_chunks": 2,
+      "gold_dropped": 0,
+      "affected": false,
+      "unreachable_sources": [],
+      "dropped_from": []
+    },
+    {
+      "id": "q_uk_dda_xl_bully_when_added",
+      "gold_chunks": 5,
+      "gold_dropped": 0,
+      "affected": false,
+      "unreachable_sources": [],
+      "dropped_from": []
+    },
+    {
+      "id": "q_uk_dda_vs_repeals_direction",
+      "gold_chunks": 15,
+      "gold_dropped": 0,
+      "affected": false,
+      "unreachable_sources": [],
+      "dropped_from": []
+    },
+    {
+      "id": "q_dsf_working_group_eligibility",
+      "gold_chunks": 7,
+      "gold_dropped": 1,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "breed_standards/akc-danish-swedish-farmdog-202nd-recognition-2025.md#7"
+      ]
+    },
+    {
+      "id": "q_dsf_fss_pipeline_progression",
+      "gold_chunks": 1,
+      "gold_dropped": 0,
+      "affected": false,
+      "unreachable_sources": [],
+      "dropped_from": []
+    },
+    {
+      "id": "q_wttw_chicago_owner_surrender_rate",
+      "gold_chunks": 6,
+      "gold_dropped": 2,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "community_journalism/2025-04-10-wttw-chicago-shelter-overcrowding.md#2",
+        "community_journalism/2025-04-10-wttw-chicago-shelter-overcrowding.md#5"
+      ]
+    },
+    {
+      "id": "q_wttw_chicago_overcrowding_actors_chain",
+      "gold_chunks": 8,
+      "gold_dropped": 3,
+      "affected": true,
+      "unreachable_sources": [],
+      "dropped_from": [
+        "community_journalism/2025-04-10-wttw-chicago-shelter-overcrowding.md#2",
+        "community_journalism/2025-04-10-wttw-chicago-shelter-overcrowding.md#4",
+        "community_journalism/2025-04-10-wttw-chicago-shelter-overcrowding.md#5"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1158 @@
+{
+  "corpus": "good-dog-corpus-v0.2-fixed",
+  "questions_file": "sme/corpora/good-dog-corpus/questions.yaml",
+  "question_count": 66,
+  "model": "llama3.2:3b",
+  "model_digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+  "decoding": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 256,
+    "think": false
+  },
+  "tool": {
+    "name": "memory_search",
+    "description": "Search the memory store for passages related to a query. Returns the retrieved text. Use it to ground factual claims before answering.",
+    "n_results": 5,
+    "max_chars": 4000
+  },
+  "system_prompt": "Answer the user's question. A memory_search tool is available; use it when the question needs information you don't already know, and ground your answer in what it returns. If you don't need it, just answer. Keep the answer short.",
+  "max_turns": 4,
+  "versions": {
+    "python": "3.12.3",
+    "chromadb": "1.5.9",
+    "mempalace": "3.11.0",
+    "onnxruntime": "1.32.0",
+    "numpy": "2.5.5",
+    "ollama": "0.30.6"
+  },
+  "notes": [
+    "sme-eval code: techempower-org/multipass-structural-memory-eval 1383781",
+    "mempalace: techempower-org/mempalace 37ad9a242b8c379fa5cbb28b79da86762f662333 (chroma backend, init --no-llm, mine --mode projects)",
+    "longhand 1.3.2 wheel sha256 75456d0b182aa9883c17ff2595f270b8485b29721d77202888edb5a9a6a54c87 (github.com/Wynelson94/longhand); tokenizers pinned 0.23.3",
+    "mcp-memory-service 13.4.0 wheel sha256 fc8dd632fee01099bee2934c97f3435a33908069059349db5194b23b61a3f29a (github.com/doobidoo/mcp-memory-service) [sqlite] extra; tokenizers pinned 0.23.3",
+    "embedding: all-MiniLM-L6-v2 ONNX (Chroma's onnx.tar.gz) for all four systems",
+    "onnxruntime 1.32.0 1DS telemetry off: ORT_DISABLE_TELEMETRY=1 in every process; connect() traced with strace -f"
+  ],
+  "system": "longhand",
+  "kind": "longhand",
+  "cat9b": {
+    "empty_manifest": false,
+    "total_probes": 1,
+    "successful_probes": 1,
+    "failed_probes": 0,
+    "call_through_rate": 1.0,
+    "band": "healthy",
+    "probes": [
+      {
+        "name": "longhand_search",
+        "kind": "mcp_resource",
+        "success": true,
+        "latency_ms": 2714.4,
+        "error": null
+      }
+    ]
+  },
+  "direct": {
+    "mean_recall": 0.8253,
+    "errors": 0
+  },
+  "cat9a": {
+    "invocation_rate": 1.0,
+    "invoked": 66,
+    "errored": 0,
+    "mean_tool_calls": 1.0,
+    "mean_retrieved_recall": 0.8069,
+    "mean_reply_recall": 0.5232
+  },
+  "chunks": [
+    {
+      "range": [
+        0,
+        22
+      ],
+      "started_utc": "2026-12-16T19:00:13+00:00",
+      "finished_utc": "2026-12-16T19:07:22+00:00",
+      "seconds": 429.4,
+      "model_requests": 44
+    },
+    {
+      "range": [
+        22,
+        44
+      ],
+      "started_utc": "2026-12-16T21:40:55+00:00",
+      "finished_utc": "2026-12-16T21:48:35+00:00",
+      "seconds": 460.1,
+      "model_requests": 44
+    },
+    {
+      "range": [
+        44,
+        66
+      ],
+      "started_utc": "2026-12-16T23:20:53+00:00",
+      "finished_utc": "2026-12-16T23:27:34+00:00",
+      "seconds": 400.7,
+      "model_requests": 44
+    }
+  ],
+  "rows": [
+    {
+      "id": "q01_fda_dcm_investigation_year",
+      "sme_category": "cat_1",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.6667,
+      "reply_recall": 0.6667,
+      "direct_recall": 0.6667,
+      "direct_error": null,
+      "error": null,
+      "seconds": 12.77,
+      "queries": [
+        "FDA investigation canine dilated cardiomyopathy diet"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q02_hills_recall_announcement_date",
+      "sme_category": "cat_1",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 1.0,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 10.36,
+      "queries": [
+        "Hill\u2019s Pet Nutrition initial voluntary recall elevated vitamin D canned dog food date"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q03_schenkel_paper_subject",
+      "sme_category": "cat_1",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 0.6667,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 10.7,
+      "queries": [
+        "Schenkel 1947 study title and subject"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q04_aurora_pit_bull_repeal_year",
+      "sme_category": "cat_1",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 1.0,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 17.22,
+      "queries": [
+        "Aurora voters 2024 city pit bull ban"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q05_dominance_theory_chain_authors",
+      "sme_category": "cat_2c",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 0.25,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 21.86,
+      "queries": [
+        "alpha wolf dog training outdated researchers"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q06_dcm_investigation_research_chain",
+      "sme_category": "cat_2c",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.5,
+      "reply_recall": 0.5,
+      "direct_recall": 0.5,
+      "direct_error": null,
+      "error": null,
+      "seconds": 21.15,
+      "queries": [
+        "FDA diet-DCM investigation veterinary researchers institutions"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q07_hills_recall_lifecycle",
+      "sme_category": "cat_2c",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.6,
+      "reply_recall": 0.4,
+      "direct_recall": 0.6,
+      "direct_error": null,
+      "error": null,
+      "seconds": 20.95,
+      "queries": [
+        "Hill"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q08_grain_free_dcm_causal_status",
+      "sme_category": "cat_3",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.75,
+      "reply_recall": 0.75,
+      "direct_recall": 0.75,
+      "direct_error": null,
+      "error": null,
+      "seconds": 20.32,
+      "queries": [
+        "FDA grain-free diet DCM dogs"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q09_alpha_wolf_dominance_framing_status",
+      "sme_category": "cat_3",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.75,
+      "reply_recall": 0.75,
+      "direct_recall": 0.75,
+      "direct_error": null,
+      "error": null,
+      "seconds": 21.34,
+      "queries": [
+        "alpha wolf dominance hierarchy framing in veterinary behavior professional bodies"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q10_pit_bull_apbt_amstaff_relationship",
+      "sme_category": "cat_3",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 1.0,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 18.55,
+      "queries": [
+        "American Pit Bull Terrier vs American Staffordshire Terrier"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q11_gsd_alsatian_alias",
+      "sme_category": "cat_4",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 1.0,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 23.27,
+      "queries": [
+        "Alsatian vs German Shepherd Dog"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q12_apbt_alias",
+      "sme_category": "cat_4",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 1.0,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 9.3,
+      "queries": [
+        "APBT abbreviation"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q13_beg_diet_alias",
+      "sme_category": "cat_4",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.4,
+      "reply_recall": 0.2,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 26.81,
+      "queries": [
+        "BEG diet canine DCM"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q14_montreal_bsl_lifecycle",
+      "sme_category": "cat_6",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 1.0,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 13.13,
+      "queries": [
+        "Montreal pit-bull bylaw enactment and repeal date"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q15_dominance_theory_supersession",
+      "sme_category": "cat_6",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 0.3333,
+      "direct_recall": 0.6667,
+      "direct_error": null,
+      "error": null,
+      "seconds": 26.42,
+      "queries": [
+        "dominance hierarchies in wolves and dogs academic understanding shift"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q16_fda_dcm_investigation_status_progression",
+      "sme_category": "cat_6",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.8333,
+      "reply_recall": 0.6667,
+      "direct_recall": 0.8333,
+      "direct_error": null,
+      "error": null,
+      "seconds": 25.73,
+      "queries": [
+        "FDA diet-DCM relationship framing change 2018-2022"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q17_calgary_pet_ownership_model",
+      "sme_category": "cat_7",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.6667,
+      "reply_recall": 1.0,
+      "direct_recall": 0.6667,
+      "direct_error": null,
+      "error": null,
+      "seconds": 27.69,
+      "queries": [
+        "Calgary pit-bull regulation breed-specific legislation"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q18_canine_dcm_reporting_volume",
+      "sme_category": "cat_7",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 1.0,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 10.09,
+      "queries": [
+        "FDA DCM reports received during investigation"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q19_raw_pet_food_pathogen_rates",
+      "sme_category": "cat_2c",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 0.8,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 13.35,
+      "queries": [
+        "FDA two-year study raw pet food samples Listeria monocytogenes Salmonella"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q20_brucellosis_treatment_outcome",
+      "sme_category": "cat_2c",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.8,
+      "reply_recall": 0.4,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 28.36,
+      "queries": [
+        "canine brucellosis treatment success factors and CDC regulatory gaps"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q21_gdv_surgical_prognostic_factors",
+      "sme_category": "cat_2c",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 1.0,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 12.21,
+      "queries": [
+        "surgically managed GDV cases mortality predictor and perioperative mortality rate"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q22_domination_training_rejected_why",
+      "sme_category": "cat_2c",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.6,
+      "reply_recall": 0.6,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 27.91,
+      "queries": [
+        "wolf social structure dominance hierarchy rejection and impact on veterinary behavior"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q23_dognition_cognitive_aging_hypothesis",
+      "sme_category": "cat_2c",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 0.6,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 15.9,
+      "queries": [
+        "Watowich et al. 2020 breed lifespan cognitive aging hypothesis conclusion"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q24_safer_assessment_instrument_limits",
+      "sme_category": "cat_2c",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.6,
+      "reply_recall": 0.0,
+      "direct_recall": 0.6,
+      "direct_error": null,
+      "error": null,
+      "seconds": 18.28,
+      "queries": [
+        "SAFER behavior assessment instrument performance in identifying dogs with aggression history Bollen and Horowitz 2012"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q25_leptospirosis_vaccine_serovar_recommendation",
+      "sme_category": "cat_2c",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.3333,
+      "reply_recall": 0.3333,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 17.7,
+      "queries": [
+        "ACVIM recommended leptospirosis vaccine for dogs in North America serovars and populations"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q26_avsab_aspsa_safer_endorsement_contradiction",
+      "sme_category": "cat_3",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 0.4,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 19.38,
+      "queries": [
+        "ASPCA SAFER behavior assessment vs Bollen and Horowitz 2012 empirical validity"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q27_fda_dcm_framing_evolution",
+      "sme_category": "cat_3",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.6667,
+      "reply_recall": 0.5,
+      "direct_recall": 0.6667,
+      "direct_error": null,
+      "error": null,
+      "seconds": 28.63,
+      "queries": [
+        "FDA public framing diet-DCM relationship 2018 vs 2019"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q28_small_breed_lepto_vaccine_risk_reversal",
+      "sme_category": "cat_3",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.8,
+      "reply_recall": 0.6,
+      "direct_recall": 0.8,
+      "direct_error": null,
+      "error": null,
+      "seconds": 25.33,
+      "queries": [
+        "small-breed dog leptospirosis vaccine adverse reactions ACVIM consensus statement"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q29_dominance_theory_endorsement_status",
+      "sme_category": "cat_3",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.8333,
+      "reply_recall": 0.5,
+      "direct_recall": 0.6667,
+      "direct_error": null,
+      "error": null,
+      "seconds": 21.89,
+      "queries": [
+        "Schenkel 1947 captive-wolf expression studies dominance-based dog training advice L David Mech AVSAB"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q30_alpha_wolf_family_pack_model_contradiction",
+      "sme_category": "cat_3",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.8333,
+      "reply_recall": 0.3333,
+      "direct_recall": 0.8333,
+      "direct_error": null,
+      "error": null,
+      "seconds": 28.95,
+      "queries": [
+        "Mech 1999 wolf-pack structural model vs Schenkel 1947 captive-wolf observations"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q31_apbt_kennel_club_registration_variants",
+      "sme_category": "cat_4",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 0.6,
+      "direct_recall": 0.6,
+      "direct_error": null,
+      "error": null,
+      "seconds": 22.05,
+      "queries": [
+        "American Pit Bull Terrier breed registration differences between kennel clubs and FCI stance on UKC registration"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q32_calgary_model_vs_bsl",
+      "sme_category": "cat_4",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.8,
+      "reply_recall": 1.0,
+      "direct_recall": 0.8,
+      "direct_error": null,
+      "error": null,
+      "seconds": 28.63,
+      "queries": [
+        "Calgary model vs breed-specific legislation"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q33_fda_raw_pet_food_guidance_supersession",
+      "sme_category": "cat_6",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.5714,
+      "reply_recall": 0.4286,
+      "direct_recall": 0.5714,
+      "direct_error": null,
+      "error": null,
+      "seconds": 19.53,
+      "queries": [
+        "FDA formal guidance raw pet food safety 2004-2018 changes and 2018 factsheet incorporated quantitative evidence"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q34_denver_bsl_lifecycle_enactment_repeal",
+      "sme_category": "cat_6",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.5,
+      "reply_recall": 0.3333,
+      "direct_recall": 0.1667,
+      "direct_error": null,
+      "error": null,
+      "seconds": 29.02,
+      "queries": [
+        "Denver breed-specific pit bull legislation lifecycle"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q35_montreal_bsl_lifecycle_enactment_repeal",
+      "sme_category": "cat_6",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 0.6667,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 16.31,
+      "queries": [
+        "breed-specific provision in Montreal bylaw 16-060 and replacement by 2018 bylaw"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q36_mid_america_recall_escalation_timeline",
+      "sme_category": "cat_6",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 1.0,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 28.37,
+      "queries": [
+        "Mid America Pet Food Salmonella recall escalation"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q37_akc_fss_ungrouped",
+      "sme_category": "cat_5",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 0.0,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 28.63,
+      "queries": [
+        "AKC breeds not in seven groups"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q38_akc_miscellaneous_status",
+      "sme_category": "cat_5",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.0,
+      "reply_recall": 0.0,
+      "direct_recall": 0.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 15.24,
+      "queries": [
+        "status between FSS enrollment and full AKC group recognition breeds"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q39_dadis_coverage_gap",
+      "sme_category": "cat_5",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 0.5,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 21.04,
+      "queries": [
+        "DAD-IS local dog populations absent from transboundary records"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q40_vbo_sources_absent_registry",
+      "sme_category": "cat_5",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.5,
+      "reply_recall": 0.5,
+      "direct_recall": 0.5,
+      "direct_error": null,
+      "error": null,
+      "seconds": 13.88,
+      "queries": [
+        "vertebrate breed ontology dog breed sources registries"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q41_akc_seven_groups",
+      "sme_category": "cat_8",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 0.5,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 10.49,
+      "queries": [
+        "Rottweiler AKC taxonomy group number of breed groups"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q42_fci_vs_akc_cardinality",
+      "sme_category": "cat_8",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 0.5,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 13.1,
+      "queries": [
+        "FCI vs AKC breed groups Dachshund"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q43_ukc_label_mapping",
+      "sme_category": "cat_8",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 0.5,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 10.94,
+      "queries": [
+        "UK Royal Kennel Club herding breed group and AKC Herding group"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q44_vbo_naming_convention",
+      "sme_category": "cat_8",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 0.5,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 16.11,
+      "queries": [
+        "Vertebrate Breed Ontology naming convention and high-level grouping terms"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q45_aafco_life_stage_profiles",
+      "sme_category": "cat_8",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 0.5,
+      "direct_recall": 0.5,
+      "direct_error": null,
+      "error": null,
+      "seconds": 15.57,
+      "queries": [
+        "AAFCO life-stage nutrient profiles for cats and minimum crude protein requirements for adult cat maintenance"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q46_alpha_wolf_self_contradiction",
+      "sme_category": "cat_3",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 0.0,
+      "direct_recall": 0.5,
+      "direct_error": null,
+      "error": null,
+      "seconds": 25.7,
+      "queries": [
+        "L. David Mech alpha wolf 1999 paper dominance hierarchy"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q47_jack_parson_russell_identity",
+      "sme_category": "cat_3",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.5,
+      "reply_recall": 0.0,
+      "direct_recall": 0.5,
+      "direct_error": null,
+      "error": null,
+      "seconds": 25.46,
+      "queries": [
+        "Jack Russell Terrier vs Parson Russell Terrier"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q48_grain_free_dcm_causation",
+      "sme_category": "cat_3",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.0,
+      "reply_recall": 0.0,
+      "direct_recall": 0.5,
+      "direct_error": null,
+      "error": null,
+      "seconds": 27.97,
+      "queries": [
+        "corpus dispute over-representation grain-free pulse diets reported canine DCM cases"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q49_raw_diet_relative_risk",
+      "sme_category": "cat_3",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.0,
+      "reply_recall": 0.0,
+      "direct_recall": 0.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 28.16,
+      "queries": [
+        "AVMA raw-diet policy consumer-advocacy critique human-health risk commercial raw pet diets"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q50_breed_predicts_bite_risk",
+      "sme_category": "cat_3",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.5,
+      "reply_recall": 0.0,
+      "direct_recall": 0.5,
+      "direct_error": null,
+      "error": null,
+      "seconds": 21.58,
+      "queries": [
+        "breed and fatal-bite risk in dogs"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q_avma_breed_sole_predictor",
+      "sme_category": "cat_7",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.6667,
+      "reply_recall": 0.0,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 16.03,
+      "queries": [
+        "2014 AVMA literature review on dog breed and bite risk"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q_avma_cdc_bsl_multihop",
+      "sme_category": "cat_2c",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.75,
+      "reply_recall": 0.75,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 12.74,
+      "queries": [
+        "breed-specific legislation CDC fatality data 2014 review"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q_aafco_tryptophan_growth_minimum",
+      "sme_category": "cat_7",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 1.0,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 19.32,
+      "queries": [
+        "AAFCO CNES tryptophan minimum change in Dog Food Nutrient Profile for Growth and Reproduction"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q_aafco_nrc_yardstick",
+      "sme_category": "cat_1",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 0.3333,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 12.92,
+      "queries": [
+        "AAFCO CNES recommended-allowance values used to revise nutrient profiles"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q_parker_clades_count",
+      "sme_category": "cat_7",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 1.0,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 11.74,
+      "queries": [
+        "number of well-supported clades in 2017 Cell Reports cladogram of dog breeds and size of underlying dataset"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q_parker_authors_affiliation",
+      "sme_category": "cat_2c",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 1.0,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 12.13,
+      "queries": [
+        "2017 dog breed cladogram paper lead authors institute"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q_wsava_fifth_vital_assessment",
+      "sme_category": "cat_7",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 0.6667,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 17.6,
+      "queries": [
+        "WSAVA Nutritional Assessment Guidelines framing nutritional assessment in standard clinical examination"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q_wsava_bcs_goal_range",
+      "sme_category": "cat_7",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 0.5,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 12.07,
+      "queries": [
+        "WSAVA guidelines body condition score scale and goal BCS for most pets"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q_nut_xylitol_alias_wood_sugar",
+      "sme_category": "cat_4",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 0.6667,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 18.4,
+      "queries": [
+        "wood sugar in peanut butter"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q_nut_xylitol_lookup_products",
+      "sme_category": "cat_1",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 0.0,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 17.34,
+      "queries": [
+        "xylitol in common household products for dogs"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q_uk_dda_xl_bully_when_added",
+      "sme_category": "cat_6",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 0.3333,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 15.71,
+      "queries": [
+        "UK Dangerous Dogs Act 1991 XL Bully addition"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q_uk_dda_vs_repeals_direction",
+      "sme_category": "cat_3",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.3333,
+      "reply_recall": 0.0,
+      "direct_recall": 0.3333,
+      "direct_error": null,
+      "error": null,
+      "seconds": 21.63,
+      "queries": [
+        "UK breed-specific legislation policy direction 2023-2024 comparison Montreal Calgary model"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q_dsf_working_group_eligibility",
+      "sme_category": "cat_6",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 0.5,
+      "reply_recall": 0.0,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 10.76,
+      "queries": [
+        "Danish-Swedish Farmdog AKC recognition date"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q_dsf_fss_pipeline_progression",
+      "sme_category": "cat_6",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 0.5,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 18.81,
+      "queries": [
+        "Danish-Swedish Farmdog AKC recognition pipeline timeline"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q_wttw_chicago_owner_surrender_rate",
+      "sme_category": "cat_1",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 0.0,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 11.47,
+      "queries": [
+        "owner surrenders rose at Chicago city animal shelter in first quarter 2025"
+      ],
+      "failed_calls": 0
+    },
+    {
+      "id": "q_wttw_chicago_overcrowding_actors_chain",
+      "sme_category": "cat_2c",
+      "tool_calls": 1,
+      "invoked": true,
+      "retrieved_recall": 1.0,
+      "reply_recall": 1.0,
+      "direct_recall": 1.0,
+      "direct_error": null,
+      "error": null,
+      "seconds": 17.35,
+      "queries": [
+        "Chicago shelter overcrowding story municipal shelter city local rescue person"
+      ],
+      "failed_calls": 0
+    }
+  ]
+}

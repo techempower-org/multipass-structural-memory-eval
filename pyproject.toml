@@ -96,7 +96,11 @@ all = [
 dev = [
     "pytest>=8.0",
     "pytest-cov>=5.0",
-    "ruff>=0.5",
+    # Pinned (2026-12-16): unpinned, CI pulled ruff 0.17.7, whose new rules report 787
+    # findings on main, so `ruff check .` failed before pytest ran. 0.15.20 is the newest
+    # release before the last green CI run (2026-07-04; that run's log has expired) and
+    # main is clean under it. Raise deliberately, fixing what the newer rules find.
+    "ruff==0.15.20",
     # test-only: the Cat 8f SHACL ValidationReport conformance test
     # parses the emitted report through a real JSON-LD/RDF reader. NOT a
     # runtime dep — SME never projects to RDF or runs a SHACL engine.

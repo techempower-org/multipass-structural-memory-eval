@@ -85,8 +85,13 @@ class LonghandAdapter(SMEAdapter):
         n_results: int = DEFAULT_LIMIT,
         timeout_s: float = DEFAULT_TIMEOUT,
         project: Optional[str] = None,
+        transport: str = "auto",
         **_unused: Any,
     ) -> None:
+        if transport not in {"auto", "cli", "mcp"}:
+            raise ValueError(f"unknown transport {transport!r} (auto, cli or mcp)")
+        self.transport = transport
+        self._mcp: _McpStdioClient | None = None
         resolved = shutil.which(bin_path) or (
             bin_path if os.path.isabs(bin_path) and os.path.exists(bin_path) else None
         )
@@ -130,6 +135,9 @@ class LonghandAdapter(SMEAdapter):
         limit = n_results or self.n_results
         chosen_project = project if project is not None else self.project
 
+        if self.transport == "mcp":
+            return self._query_mcp(question, limit, chosen_project)
+
         argv = [self.bin_path, "search", question, "--json", "--limit", str(limit)]
         if chosen_project:
             argv += ["--project", chosen_project]
@@ -150,6 +158,12 @@ class LonghandAdapter(SMEAdapter):
 
         if proc.returncode != 0:
             stderr = (proc.stderr or "").strip()
+            if self.transport == "auto" and "No such option: --json" in stderr:
+                # Longhand >= 1.x dropped `search --json`; its structured
+                # read surface is the MCP server's `search` tool. Switch for
+                # the rest of this adapter's life.
+                self.transport = "mcp"
+                return self._query_mcp(question, limit, chosen_project)
             return QueryResult(
                 answer="", error=f"CLI_ERROR rc={proc.returncode}: {stderr[:500]}"
             )
@@ -161,6 +175,42 @@ class LonghandAdapter(SMEAdapter):
                 answer="", error=f"BAD_JSON: {exc}: {(proc.stdout or '')[:200]}"
             )
 
+        return self._result_from_payload(payload, limit, chosen_project)
+
+    def _query_mcp(self, question: str, limit: int, chosen_project: str | None) -> QueryResult:
+        """``search`` through Longhand's MCP server over stdio (one server per adapter)."""
+        arguments: dict[str, Any] = {"query": question, "limit": limit, "max_chars": 1_000_000}
+        if chosen_project:
+            arguments["project_name"] = chosen_project
+        try:
+            if self._mcp is None:
+                self._mcp = _McpStdioClient([self.bin_path, "mcp-server"], timeout_s=self.timeout_s)
+            result = self._mcp.call_tool("search", arguments)
+        except TimeoutError:
+            self.close()
+            return QueryResult(answer="", error=f"TIMEOUT: longhand MCP search exceeded {self.timeout_s}s")
+        except Exception as exc:  # noqa: BLE001 — no-raise adapter contract
+            self.close()
+            return QueryResult(answer="", error=f"MCP_ERROR: {type(exc).__name__}: {exc}")
+        text = "".join(
+            c.get("text", "") for c in (result.get("content") or []) if isinstance(c, dict)
+        )
+        if result.get("isError"):
+            return QueryResult(answer="", error=f"MCP_TOOL_ERROR: {text[:500]}")
+        try:
+            payload = json.loads(text or "[]")
+        except json.JSONDecodeError as exc:
+            return QueryResult(answer="", error=f"BAD_JSON: {exc}: {text[:200]}")
+        return self._result_from_payload(payload, limit, chosen_project)
+
+    def close(self) -> None:
+        if self._mcp is not None:
+            self._mcp.close()
+            self._mcp = None
+
+    def _result_from_payload(
+        self, payload: Any, limit: int, chosen_project: str | None
+    ) -> QueryResult:
         hits = self._extract_hits(payload)
         retrieval_path = [
             f"limit={limit}",
@@ -178,8 +228,9 @@ class LonghandAdapter(SMEAdapter):
         retrieved: list[Entity] = []
         for i, hit in enumerate(hits):
             text = self._hit_text(hit)
-            session = hit.get("session_id") or hit.get("session") or "?"
-            project_name = hit.get("project") or "?"
+            meta = hit.get("metadata") if isinstance(hit.get("metadata"), dict) else {}
+            session = hit.get("session_id") or hit.get("session") or meta.get("session_id") or "?"
+            project_name = hit.get("project") or meta.get("project_id") or "?"
             label = self._hit_label(hit, i)
             context_parts.append(f"[{i + 1}] [{project_name}/{session}] {label}\n{text}")
             retrieved.append(
@@ -230,7 +281,10 @@ class LonghandAdapter(SMEAdapter):
                 description="MCP tool: semantic search over Claude Code session events",
                 properties={
                     "tool_name": "search",
-                    "underlying_call": "query() via `longhand search --json`",
+                    "underlying_call": (
+                        "query() via `longhand search --json`, or the MCP server's "
+                        "`search` tool over stdio when the CLI has no --json (Longhand >= 1.x)"
+                    ),
                 },
             ),
         ]
@@ -277,7 +331,7 @@ class LonghandAdapter(SMEAdapter):
 
     @staticmethod
     def _hit_text(hit: dict) -> str:
-        for key in ("text", "content", "body", "message", "snippet"):
+        for key in ("text", "content", "body", "message", "snippet", "document"):
             val = hit.get(key)
             if isinstance(val, str) and val:
                 return val
@@ -290,3 +344,102 @@ class LonghandAdapter(SMEAdapter):
             if isinstance(val, str) and val:
                 return Path(val).name or val
         return f"hit{i}"
+
+
+class _McpStdioClient:
+    """Minimal MCP client over stdio: newline-delimited JSON-RPC 2.0.
+
+    Enough for ``initialize`` → ``notifications/initialized`` → ``tools/call``.
+    A reader thread moves stdout lines into a queue so every wait honours
+    ``timeout_s`` (a buffered pipe cannot be select()ed reliably). Server
+    notifications and log lines are skipped; only the matching response id
+    is returned. stderr is discarded so server logging never blocks a pipe.
+    """
+
+    PROTOCOL_VERSION = "2025-06-18"
+
+    def __init__(self, argv: list[str], *, timeout_s: float) -> None:
+        import queue
+        import threading
+
+        self.timeout_s = timeout_s
+        self._next_id = 0
+        self._lines: queue.Queue[str | None] = queue.Queue()
+        self.proc = subprocess.Popen(  # argv list, no shell
+            argv,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            bufsize=1,
+        )
+
+        def _pump(stream, out) -> None:
+            for line in stream:
+                out.put(line)
+            out.put(None)  # EOF
+
+        threading.Thread(target=_pump, args=(self.proc.stdout, self._lines), daemon=True).start()
+        try:
+            self._request(
+                "initialize",
+                {
+                    "protocolVersion": self.PROTOCOL_VERSION,
+                    "capabilities": {},
+                    "clientInfo": {"name": "sme-eval", "version": "0"},
+                },
+            )
+            self._send({"jsonrpc": "2.0", "method": "notifications/initialized"})
+        except BaseException:
+            # The caller never gets this object, so nothing else could close the
+            # child; ending it also ends the reader thread (EOF on stdout).
+            self.close()
+            raise
+
+    def _send(self, msg: dict) -> None:
+        assert self.proc.stdin is not None
+        self.proc.stdin.write(json.dumps(msg) + "\n")
+        self.proc.stdin.flush()
+
+    def _request(self, method: str, params: dict) -> dict:
+        import queue
+
+        self._next_id += 1
+        rid = self._next_id
+        self._send({"jsonrpc": "2.0", "id": rid, "method": method, "params": params})
+        deadline = time.monotonic() + self.timeout_s
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError(f"{method} got no reply in {self.timeout_s}s")
+            try:
+                line = self._lines.get(timeout=remaining)
+            except queue.Empty:
+                raise TimeoutError(f"{method} got no reply in {self.timeout_s}s") from None
+            if line is None:
+                raise EOFError(f"MCP server exited during {method}")
+            try:
+                msg = json.loads(line)
+            except json.JSONDecodeError:
+                continue  # stray non-protocol output
+            if not isinstance(msg, dict) or msg.get("id") != rid:
+                continue  # a notification, or another request's reply
+            if "error" in msg:
+                err = msg["error"] or {}
+                raise RuntimeError(f"{method}: {err.get('message') or err}")
+            return msg.get("result") or {}
+
+    def call_tool(self, name: str, arguments: dict) -> dict:
+        return self._request("tools/call", {"name": name, "arguments": arguments})
+
+    def close(self) -> None:
+        try:
+            if self.proc.stdin:
+                self.proc.stdin.close()
+        except OSError:
+            pass
+        try:
+            self.proc.terminate()
+            self.proc.wait(timeout=5)
+        except Exception:  # noqa: BLE001 — best effort
+            self.proc.kill()

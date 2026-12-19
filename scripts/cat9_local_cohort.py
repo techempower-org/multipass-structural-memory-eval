@@ -49,6 +49,7 @@ server's base URL, e.g. ``mms=mcp-memory-service:http://127.0.0.1:18765``).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import itertools
 import json
 import os
@@ -280,14 +281,16 @@ def _systems_by_name(specs: list[str]) -> dict[str, tuple[str, str, str]]:
 
 _DECODING = {"temperature": 0, "seed": 42, "num_predict": 256}
 
-# The settings a chunk's rows depend on, read from the command line alone (no
-# network). A finished chunk made with other settings is not resumed, and merge
-# refuses chunks that disagree. The model digest is checked at merge (it needs
-# Ollama), so a model re-pulled under the same tag mid-run is caught there.
+# The settings a chunk's rows depend on, read from the command line and the
+# questions alone (no network). A finished chunk made with other settings is not
+# resumed, and merge refuses any chunk made with settings other than the run's.
+# The model digest is checked at merge (it needs Ollama), so a model re-pulled
+# under the same tag mid-run is caught there.
 _SETTING_KEYS = (
     "corpus",
     "questions_file",
     "question_count",
+    "questions_digest",
     "model",
     "decoding",
     "tool",
@@ -296,11 +299,19 @@ _SETTING_KEYS = (
 )
 
 
+def _questions_digest(questions: list[dict]) -> str:
+    """sha256 of the questions as loaded (ids, text, expected sources, everything):
+    a question edited in place, under the same id, changes it."""
+    blob = json.dumps(questions, sort_keys=True, ensure_ascii=False, default=str)
+    return "sha256:" + hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
 def _settings(args, qdoc: dict, questions: list[dict]) -> dict:
     return {
         "corpus": args.corpus_label or qdoc.get("version"),
         "questions_file": args.questions_label or args.questions,
         "question_count": len(questions),
+        "questions_digest": _questions_digest(questions),
         "model": args.model,
         "decoding": {**_DECODING, "think": False},
         "tool": {
@@ -458,14 +469,15 @@ def _refuse(why: str) -> int:
     return 3
 
 
-def merge(args, questions: list[dict]) -> int:
+def merge(args, qdoc: dict, questions: list[dict]) -> int:
     """Chunks → closed_book.json, <system>.json and summary.json.
 
-    Refuses, writing nothing, on: a chunk that is not finished (``chunk_complete``:
-    row ids and count, completion marker, no error rows), a gap or overlap, an
-    arm that does not cover every question, or chunks made with different
-    settings (``_identity``; the system may differ only between arms) or with
-    different model digests (a model re-pulled under the same tag).
+    Refuses, writing nothing, on: a chunk that is not finished or was made with
+    settings other than this run's (``chunk_complete`` with ``_identity``: row
+    ids and count, completion marker, no error rows, same settings, questions
+    and system), a gap or overlap, an arm that does not cover every question,
+    or chunks made with different model digests (a model re-pulled under the
+    same tag).
     """
     n_questions = len(questions)
     out_dir = Path(args.out_dir)
@@ -473,9 +485,9 @@ def merge(args, questions: list[dict]) -> int:
     arms = ["closed-book", *_systems_by_name(args.system)]
     merged: dict[str, dict] = {}
     by_arm: dict[str, list[dict]] = {}
-    run_settings: set[str] = set()
     run_digests: set[str] = set()
     for arm in arms:
+        identity = _identity(args, qdoc, questions, arm)
         chunks = []
         for p in sorted(chunk_dir.glob(f"{arm}__*.json")):
             try:
@@ -483,18 +495,12 @@ def merge(args, questions: list[dict]) -> int:
                 start, end = c["range"]
             except (OSError, ValueError, KeyError, TypeError) as exc:
                 return _refuse(f"{p.name} is unreadable ({type(exc).__name__})")
-            ok, why = chunk_complete(p, questions, start, end)
+            ok, why = chunk_complete(p, questions, start, end, identity)
             if not ok:
-                return _refuse(f"{p.name} is not a finished chunk ({why})")
+                return _refuse(f"{p.name} cannot be merged ({why})")
             chunks.append(c)
         chunks.sort(key=lambda c: c["range"][0])
-        idents = {json.dumps(_chunk_identity(c), sort_keys=True) for c in chunks}
-        if len(idents) > 1:
-            return _refuse(f"{arm}'s chunks were made with different settings")
         for c in chunks:
-            ident = _chunk_identity(c)
-            ident.pop("system")
-            run_settings.add(json.dumps(ident, sort_keys=True))
             digest = (c.get("common") or {}).get("model_digest")
             if digest:  # None: Ollama did not report one; nothing to compare
                 run_digests.add(digest)
@@ -508,8 +514,6 @@ def merge(args, questions: list[dict]) -> int:
             print(f"REFUSE: {arm} covers 0..{pos} of {n_questions}", file=sys.stderr)
             return 3
         by_arm[arm] = chunks
-    if len(run_settings) > 1:
-        return _refuse("the arms were made with different settings")
     if len(run_digests) > 1:
         return _refuse(f"the chunks were made with {len(run_digests)} different model digests")
     for arm, chunks in by_arm.items():
@@ -633,7 +637,7 @@ def main(argv: list[str] | None = None) -> int:
         questions = questions[: args.limit]
 
     if args.merge:
-        return merge(args, questions)
+        return merge(args, qdoc, questions)
     if args.arm:
         if not args.range or ":" not in args.range:
             raise SystemExit("--arm needs --range START:END")
@@ -654,7 +658,7 @@ def main(argv: list[str] | None = None) -> int:
     # Everything in one process (a small corpus or a smoke run): one chunk per arm.
     for arm in ["closed-book", *_systems_by_name(args.system)]:
         run_chunk(args, qdoc, questions, arm, 0, len(questions))
-    return merge(args, questions)
+    return merge(args, qdoc, questions)
 
 
 if __name__ == "__main__":

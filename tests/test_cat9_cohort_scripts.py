@@ -82,12 +82,14 @@ def test_converter_is_deterministic_and_claude_shaped(tmp_path):
 cohort = _load("cat9_local_cohort")
 
 
-def _write_chunk(d, arm, start, end, rows, **extra):
+def _write_chunk(d, arm, start, end, rows, n=3, **extra):
+    """A finished chunk made with ``_args``'s settings over ``_questions(n)``."""
     d.mkdir(parents=True, exist_ok=True)
     body = {
         "arm": arm,
         "range": [start, end],
-        "common": {"corpus": "c", "model": "m"},
+        "common": cohort._settings(_args(d), {}, _questions(n)),
+        "system": None if arm == "closed-book" else ["flat", "/x", "coll"],
         "started_utc": "s",
         "finished_utc": "f",
         "seconds": 1.0,
@@ -112,7 +114,9 @@ def _sys_row(i):
 
 
 def _args(tmp_path):
-    return type("A", (), {"out_dir": str(tmp_path), "system": ["flat=flat:/x:coll"]})()
+    a = _Args(tmp_path)
+    a.system = ["flat=flat:/x:coll"]
+    return a
 
 
 def test_merge_joins_contiguous_chunks(tmp_path):
@@ -130,7 +134,7 @@ def test_merge_joins_contiguous_chunks(tmp_path):
     _write_chunk(d, "closed-book", 2, 3, [{"id": "q2", "reply_recall": 0.5, "error": None}])
     _write_chunk(d, "flat", 0, 1, [_sys_row(0)], kind="flat", cat9b={"total_probes": 0})
     _write_chunk(d, "flat", 1, 3, [_sys_row(1), _sys_row(2)], kind="flat")
-    assert cohort.merge(_args(tmp_path), _questions(3)) == 0
+    assert cohort.merge(_args(tmp_path), {}, _questions(3)) == 0
     flat = json.loads((tmp_path / "flat.json").read_text())
     assert [r["id"] for r in flat["rows"]] == ["q0", "q1", "q2"]
     assert flat["cat9b"] == {"total_probes": 0} and len(flat["chunks"]) == 2
@@ -149,7 +153,7 @@ def test_merge_refuses_a_gap(tmp_path, capsys):
     _write_chunk(d, "closed-book", 0, 3, _cb_rows(0, 3))
     _write_chunk(d, "flat", 0, 1, [_sys_row(0)], kind="flat")
     _write_chunk(d, "flat", 2, 3, [_sys_row(2)], kind="flat")
-    assert cohort.merge(_args(tmp_path), _questions(3)) == 3
+    assert cohort.merge(_args(tmp_path), {}, _questions(3)) == 3
     assert "gap or overlap at question 1" in capsys.readouterr().err
     assert not (tmp_path / "flat.json").exists()
 
@@ -158,7 +162,7 @@ def test_merge_refuses_a_short_arm(tmp_path, capsys):
     d = tmp_path / "chunks"
     _write_chunk(d, "closed-book", 0, 3, _cb_rows(0, 3))
     _write_chunk(d, "flat", 0, 2, [_sys_row(0), _sys_row(1)], kind="flat")
-    assert cohort.merge(_args(tmp_path), _questions(3)) == 3
+    assert cohort.merge(_args(tmp_path), {}, _questions(3)) == 3
     assert "covers 0..2 of 3" in capsys.readouterr().err
 
 
@@ -284,7 +288,7 @@ def test_check_chunk_flag_exit_codes(tmp_path, capsys):
     assert cohort.main(base) == 1  # missing
     made = _Args(tmp_path)
     made.questions, made.questions_label, made.corpus_label = str(qfile), "", ""
-    qs = _questions(4)
+    qs = cohort.yaml.safe_load(qfile.read_text())["questions"]
     path = _good_chunk(
         tmp_path / "chunks", "closed-book", 0, 4, qs, common=cohort._settings(made, {}, qs)
     )
@@ -399,15 +403,16 @@ def _run_all(tmp_path, monkeypatch, qs, ranges, model_for=None, digest_for=None)
 def test_merge_refuses_chunks_from_two_models_and_writes_nothing(tmp_path, monkeypatch, capsys):
     qs = _questions(4)
     _run_all(tmp_path, monkeypatch, qs, [(0, 2), (2, 4)], model_for={1: "model-b"})
-    assert cohort.merge(_cb_args(tmp_path), qs) == 3
-    assert "closed-book's chunks were made with different settings" in capsys.readouterr().err
+    assert cohort.merge(_cb_args(tmp_path), {}, qs) == 3
+    err = capsys.readouterr().err
+    assert "closed-book__002-004.json cannot be merged (made with other settings (model))" in err
     assert not (tmp_path / "closed_book.json").exists()
 
 
 def test_merge_refuses_chunks_from_two_model_digests(tmp_path, monkeypatch, capsys):
     qs = _questions(4)
     _run_all(tmp_path, monkeypatch, qs, [(0, 2), (2, 4)], digest_for={0: "sha-1", 1: "sha-2"})
-    assert cohort.merge(_cb_args(tmp_path), qs) == 3
+    assert cohort.merge(_cb_args(tmp_path), {}, qs) == 3
     assert "2 different model digests" in capsys.readouterr().err
     assert not (tmp_path / "summary.json").exists()
 
@@ -415,10 +420,10 @@ def test_merge_refuses_chunks_from_two_model_digests(tmp_path, monkeypatch, caps
 def test_merge_accepts_an_unknown_digest_next_to_a_known_one(tmp_path, monkeypatch):
     qs = _questions(4)
     _run_all(tmp_path, monkeypatch, qs, [(0, 2), (2, 4)], digest_for={0: "sha-1"})
-    assert cohort.merge(_cb_args(tmp_path), qs) == 0
+    assert cohort.merge(_cb_args(tmp_path), {}, qs) == 0
 
 
-def test_merge_refuses_arms_made_with_different_settings(tmp_path, monkeypatch, capsys):
+def test_merge_refuses_an_arm_made_with_other_settings_than_the_run(tmp_path, monkeypatch, capsys):
     qs = [{"id": "q0", "text": "t"}]
     _run_all(tmp_path, monkeypatch, qs, [(0, 1)])
     args = _cb_args(tmp_path, system=["flat=flat:/x:coll"], max_turns=9)
@@ -431,8 +436,11 @@ def test_merge_refuses_arms_made_with_different_settings(tmp_path, monkeypatch, 
         common=cohort._settings(args, {"version": "v"}, qs),
         system=["flat", "/x", "coll"],
     )
-    assert cohort.merge(args, qs) == 3
-    assert "the arms were made with different settings" in capsys.readouterr().err
+    assert cohort.merge(args, {}, qs) == 3
+    err = capsys.readouterr().err
+    assert (
+        "closed-book__000-001.json cannot be merged (made with other settings (max_turns))" in err
+    )
 
 
 @pytest.mark.parametrize("case", ["error_row", "no_marker", "wrong_ids"])
@@ -451,8 +459,8 @@ def test_merge_refuses_an_unfinished_chunk_and_writes_nothing(tmp_path, capsys, 
         body.pop("finished_utc")
         p.write_text(json.dumps(body))
     _write_chunk(d, "flat", 0, 3, [_sys_row(i) for i in range(3)], kind="flat")
-    assert cohort.merge(_args(tmp_path), _questions(3)) == 3
-    assert "closed-book__000-003.json is not a finished chunk" in capsys.readouterr().err
+    assert cohort.merge(_args(tmp_path), {}, _questions(3)) == 3
+    assert "closed-book__000-003.json cannot be merged" in capsys.readouterr().err
     assert not any(tmp_path.glob("*.json"))
 
 
@@ -460,7 +468,7 @@ def test_merge_refuses_an_unreadable_chunk(tmp_path, capsys):
     d = tmp_path / "chunks"
     d.mkdir()
     (d / cohort._chunk_name("closed-book", 0, 3)).write_text("{")
-    assert cohort.merge(_args(tmp_path), _questions(3)) == 3
+    assert cohort.merge(_args(tmp_path), {}, _questions(3)) == 3
     assert "is unreadable (JSONDecodeError)" in capsys.readouterr().err
 
 
@@ -537,3 +545,35 @@ def test_a_chunk_with_a_no_hit_row_is_finished(tmp_path):
     rows = [_sys_row(0), {**_sys_row(1), "direct_recall": 0.0, "direct_empty": True}]
     path = _good_chunk(tmp_path, "flat", 0, 2, qs, rows=rows)
     assert cohort.chunk_complete(path, qs, 0, 2) == (True, "complete")
+
+
+# ---- review round 3 --------------------------------------------------------------
+
+
+def test_merge_refuses_chunks_made_with_another_model_than_requested(tmp_path, monkeypatch, capsys):
+    qs = _questions(4)
+    _run_all(tmp_path, monkeypatch, qs, [(0, 2), (2, 4)], model_for={0: "model-a", 1: "model-a"})
+    assert cohort.merge(_cb_args(tmp_path, model="model-b"), {}, qs) == 3
+    assert "made with other settings (model)" in capsys.readouterr().err
+    assert not any(tmp_path.glob("*.json"))
+
+
+def test_a_finished_chunk_for_edited_questions_is_rerun(tmp_path, monkeypatch, capsys):
+    qs = _questions(4)
+    _closed_book_stubs(monkeypatch)
+    cohort.run_chunk(_cb_args(tmp_path), {"version": "v"}, qs, "closed-book", 0, 4)
+    capsys.readouterr()
+    edited = [dict(q) for q in qs]
+    edited[1]["text"] = "an edited question under the same id"
+    cohort.run_chunk(_cb_args(tmp_path), {"version": "v"}, edited, "closed-book", 0, 4)
+    assert "made with other settings (questions_digest)" in capsys.readouterr().out
+
+
+def test_merge_refuses_chunks_for_other_expected_sources(tmp_path, monkeypatch, capsys):
+    qs = _questions(4)
+    _run_all(tmp_path, monkeypatch, qs, [(0, 4)])
+    edited = [dict(q) for q in qs]
+    edited[3]["expected_sources"] = ["y"]
+    assert cohort.merge(_cb_args(tmp_path), {}, edited) == 3
+    assert "made with other settings (questions_digest)" in capsys.readouterr().err
+    assert not any(tmp_path.glob("*.json"))

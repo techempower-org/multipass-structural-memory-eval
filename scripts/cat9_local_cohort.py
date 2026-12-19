@@ -49,7 +49,9 @@ server's base URL, e.g. ``mms=mcp-memory-service:http://127.0.0.1:18765``).
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
+import os
 import platform
 import sys
 import time
@@ -199,17 +201,33 @@ def _closed_book_rows(client, model: str, questions: list[dict]) -> list[dict]:
     return rows
 
 
+def _direct_reading(result, expected_sources: list[str], max_chars: int) -> dict:
+    """One direct ``query()`` as recall, error and emptiness.
+
+    ``NO_RESULTS`` is the adapters' word for a search that found nothing: a
+    valid empty retrieval (recall 0), not a failed call, so it is recorded as
+    ``empty`` and not as an error. A row error makes its chunk unfinished,
+    and one no-hit question must not keep a chunk from finishing. Transport,
+    timeout and tool errors stay errors.
+    """
+    ctx = (result.context_string or "")[:max_chars]
+    empty = result.error == "NO_RESULTS"
+    return {
+        "recall": round(substring_recall(ctx, expected_sources), 4),
+        "error": None if empty else result.error,
+        "empty": empty,
+    }
+
+
 def _system_rows(adapter, client, args, questions: list[dict]) -> list[dict]:
-    direct = []
-    for q in questions:
-        r = adapter.query(q["text"], n_results=args.n_results)
-        ctx = (r.context_string or "")[: args.max_chars]
-        direct.append(
-            {
-                "recall": round(substring_recall(ctx, q.get("expected_sources") or []), 4),
-                "error": r.error,
-            }
+    direct = [
+        _direct_reading(
+            adapter.query(q["text"], n_results=args.n_results),
+            q.get("expected_sources") or [],
+            args.max_chars,
         )
+        for q in questions
+    ]
     tool = search_descriptor(adapter, n_results=args.n_results, max_chars=args.max_chars)
     runner = OllamaRunner(
         model=args.model,
@@ -244,6 +262,7 @@ def _system_rows(adapter, client, args, questions: list[dict]) -> list[dict]:
                 "reply_recall": round(substring_recall(rd.outcome.answer, rd.expected_sources), 4),
                 "direct_recall": d["recall"],
                 "direct_error": d["error"],
+                "direct_empty": d["empty"],
                 "error": rd.outcome.error,
                 **traces.get(q["text"], {}),
             }
@@ -353,12 +372,32 @@ def chunk_complete(
     return True, "complete"
 
 
+def _move_aside(path: Path) -> Path:
+    """Rename ``path`` to ``<name>.incomplete-<unix time>[-<n>]`` and return the new path.
+
+    Never replaces an earlier archive: ``os.link`` fails on an existing name
+    (``rename`` would silently replace it, as two reruns within one second do),
+    and the next free ``-<n>`` is taken instead.
+    """
+    stamp = int(time.time())
+    for n in itertools.count():
+        aside = path.with_name(f"{path.name}.incomplete-{stamp}" + (f"-{n}" if n else ""))
+        try:
+            os.link(path, aside)
+        except FileExistsError:
+            continue
+        path.unlink()
+        return aside
+    raise AssertionError("unreachable")
+
+
 def run_chunk(args, qdoc: dict, questions: list[dict], arm: str, start: int, end: int) -> Path:
     """One arm over questions[start:end] → <chunk-dir>/<arm>__<start>-<end>.json.
 
     9b runs once per system, in the chunk that starts at 0. A COMPLETE chunk
-    file (``chunk_complete``) is the resume marker and the chunk is skipped;
-    an incomplete one is renamed aside (kept, never deleted) and the chunk runs.
+    file (``chunk_complete``) made with the same settings (``_identity``) is
+    the resume marker and the chunk is skipped; any other file is renamed aside
+    (kept, never deleted or replaced: ``_move_aside``) and the chunk runs.
     """
     chunk_dir = Path(args.out_dir) / "chunks"
     chunk_dir.mkdir(parents=True, exist_ok=True)
@@ -369,10 +408,9 @@ def run_chunk(args, qdoc: dict, questions: list[dict], arm: str, start: int, end
         if ok:
             print(f"skip {path.name}: already done", flush=True)
             return path
-        aside = path.with_name(path.name + f".incomplete-{int(time.time())}")
-        path.rename(aside)
+        aside = _move_aside(path)
         print(
-            f"rerun {path.name}: existing file incomplete ({why}); kept as {aside.name}", flush=True
+            f"rerun {path.name}: existing file not reused ({why}); kept as {aside.name}", flush=True
         )
     client = DeterministicOllamaClient(args.ollama_url, options=dict(_DECODING), think=False)
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")

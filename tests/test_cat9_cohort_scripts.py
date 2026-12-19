@@ -486,3 +486,54 @@ def test_converter_refuses_max_chars_below_one(tmp_path, capsys, cap):
     assert exc.value.code == 2
     assert "must be at least 1" in capsys.readouterr().err
     assert not (tmp_path / "o").exists()
+
+
+# ---- review round 2 --------------------------------------------------------------
+
+
+def test_two_archives_in_one_second_are_both_kept(tmp_path, monkeypatch):
+    monkeypatch.setattr(cohort.time, "time", lambda: 1_700_000_000.0)
+    path = tmp_path / "flat__000-004.json"
+    kept = []
+    for body in ("first", "second", "third"):
+        path.write_text(body)
+        kept.append(cohort._move_aside(path))
+    assert not path.exists()
+    assert [p.read_text() for p in kept] == ["first", "second", "third"]
+    assert [p.name for p in kept] == [
+        "flat__000-004.json.incomplete-1700000000",
+        "flat__000-004.json.incomplete-1700000000-1",
+        "flat__000-004.json.incomplete-1700000000-2",
+    ]
+
+
+class _Result:
+    def __init__(self, context_string="", error=None):
+        self.context_string, self.error = context_string, error
+
+
+def test_a_no_hit_direct_query_is_an_empty_retrieval_not_an_error():
+    d = cohort._direct_reading(_Result(error="NO_RESULTS"), ["src.md"], 4000)
+    assert d == {"recall": 0.0, "error": None, "empty": True}
+
+
+@pytest.mark.parametrize(
+    "error", ["TIMEOUT: 30s", "CLI_ERROR rc=2: boom", "MCP_TOOL_ERROR: locked"]
+)
+def test_a_failed_direct_query_stays_an_error(error):
+    d = cohort._direct_reading(_Result(error=error), ["src.md"], 4000)
+    assert d["error"] == error and d["empty"] is False
+
+
+def test_a_hit_is_scored_on_the_cut_context():
+    d = cohort._direct_reading(_Result(context_string="x" * 10 + "src.md"), ["src.md"], 10)
+    assert d == {"recall": 0.0, "error": None, "empty": False}
+    d = cohort._direct_reading(_Result(context_string="see src.md"), ["src.md"], 4000)
+    assert d == {"recall": 1.0, "error": None, "empty": False}
+
+
+def test_a_chunk_with_a_no_hit_row_is_finished(tmp_path):
+    qs = _questions(2)
+    rows = [_sys_row(0), {**_sys_row(1), "direct_recall": 0.0, "direct_empty": True}]
+    path = _good_chunk(tmp_path, "flat", 0, 2, qs, rows=rows)
+    assert cohort.chunk_complete(path, qs, 0, 2) == (True, "complete")

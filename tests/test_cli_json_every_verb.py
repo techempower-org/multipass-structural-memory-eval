@@ -215,5 +215,62 @@ def test_cat2c_end_to_end_stdout_is_the_same_report_as_the_file(tmp_path, capsys
     assert err.strip()  # the scorecard text went to stderr
 
 
+# ── review round 1 (bot review at 736b5f0) ──────────────────────────
+
+
+def test_a_string_system_exit_keeps_its_message(capsys):
+    # sys.exit("unknown adapter: x"): Python prints the message (stderr) and exits 1; the envelope keeps it too
+    def handler(args):
+        raise SystemExit("unknown adapter: nonexistent")
+
+    handler.__name__ = "cmd_cat3"
+    with patch.object(cli, "cmd_cat3", handler):
+        rc = cli.main(["cat3", *_dummy_args("cat3"), "--json"])
+    out, err = capsys.readouterr()
+    assert rc == 1
+    assert json.loads(out) == {"command": "cat3", "ok": False, "exit_code": 1, "output": ["unknown adapter: nonexistent"]}
+    assert "unknown adapter: nonexistent" in err
+
+
+def test_a_temporary_directory_that_cannot_be_made_is_an_envelope(capsys):
+    def no_dir(*a, **k):
+        raise OSError(28, "No space left on device")
+
+    ran = []
+    with patch.object(cli.tempfile, "TemporaryDirectory", no_dir), patch.object(
+        cli, "cmd_cat6", lambda args: ran.append(1) or 0
+    ):
+        rc = cli.main(["cat6", *_dummy_args("cat6"), "--json"])
+    out, err = capsys.readouterr()
+    doc = json.loads(out)
+    assert rc == 1 and ran == [] and doc["ok"] is False and doc["exit_code"] == 1
+    assert doc["error"] == "OSError: [Errno 28] No space left on device"
+
+
+def test_a_report_that_cannot_be_read_back_is_an_envelope(capsys):
+    # the verb wrote its report and exited 0, then the read back failed: an envelope, the verb's exit code kept
+    real_read = cli.Path.read_text
+
+    def read_text(self, *a, **k):
+        if self.name == "report.json":
+            raise PermissionError(13, "Permission denied")
+        return real_read(self, *a, **k)
+
+    with patch.object(cli, "cmd_cat6", _stub("cat6", {"a": 1})), patch.object(cli.Path, "read_text", read_text):
+        rc = cli.main(["cat6", *_dummy_args("cat6"), "--json"])
+    out, _ = capsys.readouterr()
+    doc = json.loads(out)
+    assert rc == 0 and doc["ok"] is False and doc["exit_code"] == 0
+    assert doc["error"] == "PermissionError: [Errno 13] Permission denied" and doc["output"] == ["cat6: human text"]
+
+
+def test_a_usage_error_is_argparse_own_and_prints_no_json(capsys):
+    # the guarantees start after the parse: a value outside its choices is argparse's exit 2, stdout empty
+    with pytest.raises(SystemExit) as e:
+        cli.main(["cat9", *_dummy_args("cat9"), "--subtest", "9a", "--json"])
+    out, err = capsys.readouterr()
+    assert e.value.code == 2 and out == "" and "invalid choice" in err
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))

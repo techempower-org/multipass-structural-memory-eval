@@ -122,6 +122,17 @@ the documentation and code.
 [onboarding guide](docs/ideas.md#quickstart-your-first-diagnostic-run).
 Need the spec? Start at [docs/sme_spec_v8.md](docs/sme_spec_v8.md).
 
+**Machine-readable output.** Every `sme-eval` verb takes `--json`:
+
+- `--json PATH` writes the verb's full report to `PATH` and prints the human report on stdout, as before.
+- `--json` with no PATH, or `--json -`, prints that same report as the only thing on stdout (one JSON document), and
+  the human report goes to stderr: `sme-eval cat3 --adapter flat ... --json | jq .`
+- `compile-wiki` prints text only, so its `--json` (no PATH) prints one envelope:
+  `{"command", "ok", "exit_code", "output": [lines]}`. So does any verb that stops before writing its report (an error,
+  an unimplemented sub-test), so stdout always holds exactly one JSON document.
+- The exit code is the verb's own in every mode (for example `cat9`: 0 healthy, 1 a failed probe, 2 an empty
+  manifest). An exception in `--json` mode is an envelope with `"error"` and exit 1, its traceback on stderr.
+
 ## Corpora
 
 SME ships two evaluation corpora and supports loading a third

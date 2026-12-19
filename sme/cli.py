@@ -9,11 +9,15 @@ come later when the category scoring is implemented.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import inspect
+import io
 import json
 import logging
 import sys
+import tempfile
 import time
+import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Optional
@@ -2304,6 +2308,86 @@ def cmd_longmem(args: argparse.Namespace) -> int:
     return 0
 
 
+# ── --json on every verb (SME#266) ──────────────────────────────────
+# Every verb takes --json. A verb that builds a JSON report (_JSON_NATIVE) writes it, as it always has, to the
+# --json PATH; with no PATH, or "-", the same report is printed on stdout as the one JSON document there, and the
+# verb's human text goes to stderr. A verb that prints text only (_JSON_ENVELOPE) answers --json with one envelope:
+# {"command", "ok", "exit_code", "output": [its text lines]}. A native verb that ends without writing a report (a
+# refusal, an error) answers with the envelope too, so stdout always holds exactly one JSON document. The exit code is
+# the verb's own, never changed; an exception becomes an envelope with "error" and exit 1 (Python's own exit for an
+# uncaught exception), its traceback on stderr. tests/test_cli_json_every_verb.py fails when a verb is added to the
+# parser without being put in one of these two sets.
+_JSON_STDOUT = "-"
+_JSON_NATIVE = frozenset({
+    "analyze", "retrieve", "cat8", "cat4", "check", "cat5", "cat3", "cat6", "cat2c", "cat9",
+    "candidate-strategy", "longmemeval",
+})  # fmt: skip
+_JSON_ENVELOPE = frozenset({"compile-wiki"})
+
+
+def _json_stdout_only(value: str) -> str:
+    """--json on a text-only verb: stdout only ("-"); it has no report file to write."""
+    if value != _JSON_STDOUT:
+        raise argparse.ArgumentTypeError("this verb prints text only: --json takes no PATH (or '-')")
+    return value
+
+
+class _TextToStderr(io.TextIOBase):
+    """The verb's human text in JSON mode: on stderr as it is printed, and kept for an envelope."""
+
+    def __init__(self) -> None:
+        self._kept = io.StringIO()
+
+    def writable(self) -> bool:
+        return True
+
+    def write(self, text: str) -> int:
+        sys.stderr.write(text)
+        return self._kept.write(text)
+
+    def flush(self) -> None:
+        sys.stderr.flush()
+
+    def lines(self) -> list[str]:
+        return self._kept.getvalue().splitlines()
+
+
+def _run_json_to_stdout(args: argparse.Namespace) -> int:
+    """Run the verb with --json and no PATH: one JSON document on stdout, the text on stderr, the exit code unchanged."""
+    out = sys.stdout
+    text = _TextToStderr()
+    error = None
+    with tempfile.TemporaryDirectory(prefix="sme-eval-json-") as tmp:
+        report = Path(tmp) / "report.json"
+        if args.command in _JSON_NATIVE:
+            args.json = report  # the verb writes its report here, exactly as it writes --json PATH
+        with contextlib.redirect_stdout(text):
+            try:
+                rc = args.func(args)
+            except SystemExit as e:
+                rc = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
+            except Exception as e:  # noqa: BLE001 -- said in the envelope, the traceback on stderr, exit 1
+                traceback.print_exc()
+                error = f"{type(e).__name__}: {e}"
+                rc = 1
+        rc = 0 if rc is None else rc
+        if args.command in _JSON_NATIVE and error is None and report.is_file():
+            doc = report.read_text()
+            out.write(doc if doc.endswith("\n") else doc + "\n")
+        else:
+            envelope: dict[str, Any] = {
+                "command": args.command,
+                "ok": rc == 0 and error is None,
+                "exit_code": rc,
+                "output": text.lines(),
+            }
+            if error is not None:
+                envelope["error"] = error
+            out.write(json.dumps(envelope, indent=2, default=str) + "\n")
+    out.flush()
+    return rc
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="sme-eval",
@@ -2409,7 +2493,9 @@ def main(argv: list[str] | None = None) -> int:
     ana.add_argument(
         "--json",
         metavar="PATH",
-        help="also write the full report as JSON to this path",
+        nargs="?",
+        const=_JSON_STDOUT,
+        help="also write the full report as JSON to this path; PATH omitted, or '-': print it on stdout instead (the human text goes to stderr)",
     )
     ana.set_defaults(func=cmd_analyze)
 
@@ -2513,7 +2599,9 @@ def main(argv: list[str] | None = None) -> int:
     ret.add_argument(
         "--json",
         metavar="PATH",
-        help="write full per-question results to this JSON path",
+        nargs="?",
+        const=_JSON_STDOUT,
+        help="write full per-question results to this JSON path; PATH omitted, or '-': print it on stdout instead (the human text goes to stderr)",
     )
     ret_mock = ret.add_mutually_exclusive_group()
     ret_mock.add_argument(
@@ -2609,7 +2697,13 @@ def main(argv: list[str] | None = None) -> int:
         "adapter). Introspection then scores 0.0 as if no self-report "
         "surface existed. Use for pure external scoring or offline runs.",
     )
-    c8.add_argument("--json", metavar="PATH", help="write full report as JSON")
+    c8.add_argument(
+        "--json",
+        metavar="PATH",
+        nargs="?",
+        const=_JSON_STDOUT,
+        help="write full report as JSON; PATH omitted, or '-': print it on stdout instead (the human text goes to stderr)",
+    )
     _add_real_kg_args(c8)
     c8.set_defaults(func=cmd_cat8)
 
@@ -2660,7 +2754,13 @@ def main(argv: list[str] | None = None) -> int:
         "system's alias resolution against the gold registry. The "
         "good-dog-corpus's ontology.yaml has the reference format.",
     )
-    c4.add_argument("--json", metavar="PATH", help="write full report as JSON")
+    c4.add_argument(
+        "--json",
+        metavar="PATH",
+        nargs="?",
+        const=_JSON_STDOUT,
+        help="write full report as JSON; PATH omitted, or '-': print it on stdout instead (the human text goes to stderr)",
+    )
     c4.set_defaults(func=cmd_cat4)
 
     # --- check subcommand (test-suite runner) ------------------------
@@ -2693,7 +2793,13 @@ def main(argv: list[str] | None = None) -> int:
         default=2000,
         help="skip homology when the largest component exceeds this size.",
     )
-    chk.add_argument("--json", metavar="PATH", help="write combined report as JSON")
+    chk.add_argument(
+        "--json",
+        metavar="PATH",
+        nargs="?",
+        const=_JSON_STDOUT,
+        help="write combined report as JSON; PATH omitted, or '-': print it on stdout instead (the human text goes to stderr)",
+    )
     chk.set_defaults(func=cmd_check)
 
     # --- cat5 subcommand ---------------------------------------------
@@ -2774,7 +2880,13 @@ def main(argv: list[str] | None = None) -> int:
         help="keep the top-K candidate gaps by score. The report still "
         "records how many pairs were considered. Default: 20.",
     )
-    c5.add_argument("--json", metavar="PATH", help="write full report as JSON")
+    c5.add_argument(
+        "--json",
+        metavar="PATH",
+        nargs="?",
+        const=_JSON_STDOUT,
+        help="write full report as JSON; PATH omitted, or '-': print it on stdout instead (the human text goes to stderr)",
+    )
     c5.set_defaults(func=cmd_cat5)
 
     # --- cat3 subcommand ---------------------------------------------
@@ -2806,7 +2918,13 @@ def main(argv: list[str] | None = None) -> int:
         "(structural − flat) delta. Default 0.0 — a flat retriever "
         "surfaces no structured pairs by construction.",
     )
-    c3.add_argument("--json", metavar="PATH", help="write full report as JSON")
+    c3.add_argument(
+        "--json",
+        metavar="PATH",
+        nargs="?",
+        const=_JSON_STDOUT,
+        help="write full report as JSON; PATH omitted, or '-': print it on stdout instead (the human text goes to stderr)",
+    )
     c3.set_defaults(func=cmd_cat3)
 
     # --- cat6 subcommand ---------------------------------------------
@@ -2838,7 +2956,13 @@ def main(argv: list[str] | None = None) -> int:
         "(structural − flat) delta. Default 0.0 — a flat retriever has "
         "no edges and no _superseded_by field.",
     )
-    c6.add_argument("--json", metavar="PATH", help="write full report as JSON")
+    c6.add_argument(
+        "--json",
+        metavar="PATH",
+        nargs="?",
+        const=_JSON_STDOUT,
+        help="write full report as JSON; PATH omitted, or '-': print it on stdout instead (the human text goes to stderr)",
+    )
     c6.set_defaults(func=cmd_cat6)
 
     # --- cat2c subcommand --------------------------------------------
@@ -2864,7 +2988,13 @@ def main(argv: list[str] | None = None) -> int:
     c2c.add_argument("--flat-label", help="custom label for Condition A")
     c2c.add_argument("--graph-label", help="custom label for Condition B")
     c2c.add_argument("--no-structure-label", help="custom label for Condition C")
-    c2c.add_argument("--json", metavar="PATH", help="write full report as JSON")
+    c2c.add_argument(
+        "--json",
+        metavar="PATH",
+        nargs="?",
+        const=_JSON_STDOUT,
+        help="write full report as JSON; PATH omitted, or '-': print it on stdout instead (the human text goes to stderr)",
+    )
     c2c.set_defaults(func=cmd_cat2c)
 
     # --- cat9 subcommand ---------------------------------------------
@@ -2885,7 +3015,13 @@ def main(argv: list[str] | None = None) -> int:
         help="Which Cat 9 sub-test to run (default: 9b call-through success). "
         "9a, 9c–9g are spec'd but not implemented.",
     )
-    c9.add_argument("--json", metavar="PATH", help="write full report as JSON")
+    c9.add_argument(
+        "--json",
+        metavar="PATH",
+        nargs="?",
+        const=_JSON_STDOUT,
+        help="write full report as JSON; PATH omitted, or '-': print it on stdout instead (the human text goes to stderr)",
+    )
     c9.set_defaults(func=cmd_cat9)
 
     # --- compile-wiki subcommand (Karpathy D2) ------------------------
@@ -2939,6 +3075,15 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="recompile every note regardless of cache.",
     )
+    cw.add_argument(
+        "--json",
+        nargs="?",
+        const=_JSON_STDOUT,
+        type=_json_stdout_only,
+        metavar="-",
+        help="print one JSON document on stdout (this verb prints text only, so the document is an envelope: "
+        "command, ok, exit_code and its output lines); the text goes to stderr",
+    )
     cw.set_defaults(func=cmd_compile_wiki)
 
     # --- candidate-strategy subcommand (closes #57) -------------------
@@ -2990,7 +3135,10 @@ def main(argv: list[str] | None = None) -> int:
         "--json",
         type=Path,
         default=None,
-        help="Output JSON path.",
+        metavar="PATH",
+        nargs="?",
+        const=_JSON_STDOUT,
+        help="Output JSON path; PATH omitted, or '-': print it on stdout instead (the human text goes to stderr)",
     )
     cs.set_defaults(func=cmd_candidate_strategy)
 
@@ -3061,7 +3209,9 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         default=None,
         metavar="PATH",
-        help="Where to write the report JSON.",
+        nargs="?",
+        const=_JSON_STDOUT,
+        help="Where to write the report JSON; PATH omitted, or '-': print it on stdout instead (the human text goes to stderr)",
     )
     lm.add_argument(
         "--work-dir",
@@ -3088,6 +3238,8 @@ def main(argv: list[str] | None = None) -> int:
         level=logging.INFO if args.verbose else logging.WARNING,
         format="%(levelname)s %(name)s: %(message)s",
     )
+    if args.json is not None and str(args.json) == _JSON_STDOUT:
+        return _run_json_to_stdout(args)
     return args.func(args)
 
 

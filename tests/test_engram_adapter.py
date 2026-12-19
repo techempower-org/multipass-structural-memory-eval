@@ -219,21 +219,30 @@ def test_ingest_transport_error_captured_not_raised(tmp_path):
 # --- query ------------------------------------------------------------
 
 
-def _recall(context, ids):
-    return {"recall": {"context": context, "_ids": ids}}
+def _mem(mem_id, score="0.940", mem_type="semantic", source="claude-code"):
+    return {"id": mem_id, "type": mem_type, "score": score, "source": source}
+
+
+def _recall(context, memories):
+    """engram's published recall response (https://engram.am/docs/mcp-tools): ``context`` is one string, the ids
+    are ``memories[].id``; there is no ``_ids`` field (#265)."""
+    return {"recall": {"context": context, "memoriesUsed": len(memories), "latencyMs": 12, "memories": memories}}
+
+
+_CONTEXT = "Jan 5: The Eiffel Tower is in Paris.\nJan 6: France is in Europe."
 
 
 def test_query_happy_path(tmp_path):
-    t = FakeTransport(_recall(
-        ["Jan 5: The Eiffel Tower is in Paris.", "Jan 6: France is in Europe."],
-        ["m-1", "m-2"],
-    ))
+    t = FakeTransport(_recall(_CONTEXT, [_mem("m-1", "0.940"), _mem("m-2", "0.810", "episodic", "codex")]))
     a = _adapter(tmp_path, transport=t)
     r = a.query("Where is the Eiffel Tower?", n_results=3)
     assert r.error is None
-    assert "Eiffel Tower" in r.context_string
+    assert r.context_string == _CONTEXT  # the string as engram sent it, never split into characters
     assert [e.id for e in r.retrieved_entities] == ["m-1", "m-2"]
     assert r.retrieved_entities[0].properties["rank"] == 1
+    assert r.retrieved_entities[0].properties["score"] == 0.94
+    assert r.retrieved_entities[1].properties["memory_type"] == "episodic"
+    assert r.retrieved_entities[1].properties["engram_source"] == "codex"
     assert all(isinstance(p, (str, int, float)) for p in r.retrieval_path)
     # recall got include_graph default True
     _, args = t.calls[0]
@@ -242,20 +251,20 @@ def test_query_happy_path(tmp_path):
 
 
 def test_query_without_n_results_kwarg(tmp_path):
-    t = FakeTransport(_recall([], []))
+    t = FakeTransport(_recall("", []))
     r = _adapter(tmp_path, transport=t).query("anything")
     assert isinstance(r, QueryResult)
 
 
 def test_query_uses_constructor_n_results_default(tmp_path):
-    t = FakeTransport(_recall([], []))
+    t = FakeTransport(_recall("", []))
     _adapter(tmp_path, transport=t, n_results=9).query("q")
     _, args = t.calls[0]
     assert args["limit"] == 9
 
 
 def test_query_no_results_sets_error(tmp_path):
-    t = FakeTransport(_recall([], []))
+    t = FakeTransport(_recall("", []))
     r = _adapter(tmp_path, transport=t).query("nothing")
     assert r.context_string == ""
     assert r.error == "NO_RESULTS"
@@ -264,13 +273,28 @@ def test_query_no_results_sets_error(tmp_path):
 def test_query_maps_engram_id_to_corpus_id(tmp_path):
     t = FakeTransport({
         "remember": {"success": True, "memory_id": "m-7"},
-        "recall": {"context": ["Jan 1: hi"], "_ids": ["m-7"]},
+        "recall": _recall("Jan 1: hi", [_mem("m-7")])["recall"],
     })
     a = _adapter(tmp_path, transport=t)
     a.ingest_corpus([{"id": "corpus-99", "text": "hi"}])
     r = a.query("hi")
     # retrieved entity carries the original corpus id for R@K scoring
     assert r.retrieved_entities[0].properties["source_id"] == "corpus-99"
+
+
+def test_query_tolerates_a_list_context(tmp_path):
+    # an older or other server answering with a list of context lines: joined by newlines, as before
+    t = FakeTransport(_recall(["Jan 1: a", "Jan 2: b"], [_mem("m-1")]))
+    r = _adapter(tmp_path, transport=t).query("q")
+    assert r.context_string == "Jan 1: a\nJan 2: b"
+    assert [e.id for e in r.retrieved_entities] == ["m-1"]
+
+
+def test_query_skips_a_memory_without_an_id(tmp_path):
+    t = FakeTransport(_recall("Jan 1: a", [{"type": "semantic"}, _mem("m-2")]))
+    r = _adapter(tmp_path, transport=t).query("q")
+    assert [e.id for e in r.retrieved_entities] == ["m-2"]
+    assert r.retrieved_entities[0].properties["rank"] == 1
 
 
 def test_query_transport_error_no_raise(tmp_path):
@@ -281,7 +305,7 @@ def test_query_transport_error_no_raise(tmp_path):
 
 
 def test_get_flat_retrieval_disables_graph(tmp_path):
-    t = FakeTransport(_recall(["Jan 1: x"], ["m-1"]))
+    t = FakeTransport(_recall("Jan 1: x", [_mem("m-1")]))
     a = _adapter(tmp_path, transport=t)
     a.get_flat_retrieval("x")
     _, args = t.calls[0]
@@ -459,7 +483,8 @@ while True:
             payload = {"success": True, "memory_id": "mem-" + str(args.get("content", ""))[:6],
                        "relationships_stored": []}
         elif name == "recall":
-            payload = {"context": ["fake: " + args.get("query", "")], "_ids": ["mem-1"]}
+            payload = {"context": "fake: " + args.get("query", ""), "memoriesUsed": 1, "latencyMs": 1,
+                       "memories": [{"id": "mem-1", "type": "semantic", "score": "0.5", "source": "fake"}]}
         else:
             payload = {"ok": True}
         send({"jsonrpc": "2.0", "id": msg["id"],
@@ -484,7 +509,7 @@ def test_real_stdio_transport_handshake_and_call(tmp_path):
     )
     try:
         r = t.call("recall", {"query": "hello", "limit": 5})
-        assert r == {"context": ["fake: hello"], "_ids": ["mem-1"]}
+        assert r["context"] == "fake: hello" and [m["id"] for m in r["memories"]] == ["mem-1"]
         r2 = t.call("remember", {"content": "abcdefghij"})
         assert r2["success"] is True and r2["memory_id"].startswith("mem-")
     finally:
@@ -559,6 +584,10 @@ def test_live_ingest_recall_snapshot_reset(tmp_path):
         assert res["entities_created"] >= 1, res
         q = a.query("Where is the Eiffel Tower?", n_results=5)
         assert q.error in (None, "NO_RESULTS"), q.error
+        if q.error is None:  # hits: the ids were read, and the context is engram's string, not split per character
+            assert len(q.retrieved_entities) >= 1
+            assert "Eiffel" in q.context_string
+            assert not all(len(line) <= 1 for line in q.context_string.split("\n"))
         entities, edges = a.get_graph_snapshot()
         assert isinstance(entities, list) and isinstance(edges, list)
     finally:

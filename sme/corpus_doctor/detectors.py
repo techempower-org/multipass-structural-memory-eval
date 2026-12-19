@@ -39,18 +39,25 @@ def detect_duplicate_entities(
     per group (the originals), i.e. the set of *extra* duplicate ids —
     matching what ``InjectionResult.expected_duplicate_ids`` records.
     The kept representative is the highest-degree id (the dedup
-    convention: the canonical entity others converged on); ties broken
-    by id for determinism.
+    convention: the canonical entity others converged on); on a degree
+    tie an id the harness injected (``_injected_duplicate_of``) is never
+    the one kept, and the rest of the tie is broken by id for determinism.
+
+    Every collision group is read: the report keeps only its largest
+    ``collision_example_limit`` groups, and injected duplicates form the
+    smallest ones (size 2), so the default of 10 dropped them behind a
+    graph's native groups (#264).
     """
     from sme.categories.ingestion_integrity import score_ingestion_integrity
 
-    report = score_ingestion_integrity(entities, edges)
+    report = score_ingestion_integrity(entities, edges, collision_example_limit=len(entities) + 1)
+    injected = {e.id for e in entities if "_injected_duplicate_of" in (e.properties or {})}
     flagged: set[str] = set()
     for group in report.collision_groups:
         if len(group.ids) < 2:
             continue
         degrees = group.id_degrees or {}
-        keep = max(group.ids, key=lambda i: (degrees.get(i, 0), i))
+        keep = max(group.ids, key=lambda i: (degrees.get(i, 0), i not in injected, i))
         flagged.update(i for i in group.ids if i != keep)
     return flagged
 

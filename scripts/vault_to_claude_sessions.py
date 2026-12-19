@@ -37,7 +37,10 @@ _PARA = re.compile(r"\n\s*\n")
 
 def pack_blocks(text: str, max_chars: int) -> list[str]:
     """Paragraphs joined back with blank lines, never past ``max_chars``.
-    A single paragraph longer than the cap is split on the cap."""
+    A single paragraph longer than the cap is split on the cap. ``max_chars``
+    must be at least 1: below that the split never shortens a paragraph."""
+    if max_chars < 1:
+        raise ValueError(f"max_chars must be at least 1, got {max_chars}")
     blocks: list[str] = []
     cur = ""
     for para in (p.strip() for p in _PARA.split(text)):
@@ -91,6 +94,13 @@ def note_to_entries(rel: str, text: str, cwd: str, max_chars: int, t0: datetime)
     return entries
 
 
+def _at_least_one(value: str) -> int:
+    n = int(value)
+    if n < 1:
+        raise argparse.ArgumentTypeError(f"must be at least 1, got {n}")
+    return n
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -98,7 +108,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--vault", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--cwd", default="/corpus/good-dog", help="cwd recorded on every entry")
-    ap.add_argument("--max-chars", type=int, default=2000)
+    ap.add_argument("--max-chars", type=_at_least_one, default=2000)
     args = ap.parse_args(argv)
 
     vault = Path(args.vault)

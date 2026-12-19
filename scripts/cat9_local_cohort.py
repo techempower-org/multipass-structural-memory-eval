@@ -259,12 +259,73 @@ def _systems_by_name(specs: list[str]) -> dict[str, tuple[str, str, str]]:
     return out
 
 
-def chunk_complete(path: Path, questions: list[dict], start: int, end: int) -> tuple[bool, str]:
+_DECODING = {"temperature": 0, "seed": 42, "num_predict": 256}
+
+# The settings a chunk's rows depend on, read from the command line alone (no
+# network). A finished chunk made with other settings is not resumed, and merge
+# refuses chunks that disagree. The model digest is checked at merge (it needs
+# Ollama), so a model re-pulled under the same tag mid-run is caught there.
+_SETTING_KEYS = (
+    "corpus",
+    "questions_file",
+    "question_count",
+    "model",
+    "decoding",
+    "tool",
+    "system_prompt",
+    "max_turns",
+)
+
+
+def _settings(args, qdoc: dict, questions: list[dict]) -> dict:
+    return {
+        "corpus": args.corpus_label or qdoc.get("version"),
+        "questions_file": args.questions_label or args.questions,
+        "question_count": len(questions),
+        "model": args.model,
+        "decoding": {**_DECODING, "think": False},
+        "tool": {
+            "name": COHORT_TOOL_NAME,
+            "description": COHORT_TOOL_DESCRIPTION,
+            "n_results": args.n_results,
+            "max_chars": args.max_chars,
+        },
+        "system_prompt": COHORT_SYSTEM_PROMPT,
+        "max_turns": args.max_turns,
+    }
+
+
+def _arm_system(args, arm: str) -> list | None:
+    """The arm's system as [kind, path, collection]; None for closed-book."""
+    if arm == "closed-book":
+        return None
+    systems = _systems_by_name(args.system)
+    if arm not in systems:
+        raise SystemExit(f"--arm {arm!r} is not a --system name ({', '.join(systems)})")
+    return list(systems[arm])
+
+
+def _identity(args, qdoc: dict, questions: list[dict], arm: str) -> dict:
+    return {**_settings(args, qdoc, questions), "system": _arm_system(args, arm)}
+
+
+def _chunk_identity(c: dict) -> dict:
+    """The same fields, read back from a chunk. A chunk from before ``system`` was recorded has None there."""
+    common = c.get("common") or {}
+    return {**{k: common.get(k) for k in _SETTING_KEYS}, "system": c.get("system")}
+
+
+def chunk_complete(
+    path: Path, questions: list[dict], start: int, end: int, identity: dict | None = None
+) -> tuple[bool, str]:
     """Is ``path`` a finished chunk for questions[start:end]? (ok, reason).
 
     Finished means: valid JSON, its ``range`` is [start, end], one row per
     question with exactly the expected ids in order, a ``finished_utc``
-    completion marker, and no row with an error. Anything else is rerun.
+    completion marker, and no row with an error. With ``identity``, it must
+    also have been made with those settings (``_identity``): a run resumed
+    with another model, corpus, tool or system reruns the chunk. Anything
+    else is rerun.
     """
     try:
         c = json.loads(path.read_text())
@@ -272,6 +333,11 @@ def chunk_complete(path: Path, questions: list[dict], start: int, end: int) -> t
         return False, f"unreadable ({type(exc).__name__})"
     if not isinstance(c, dict) or c.get("range") != [start, end]:
         return False, "wrong or missing range"
+    if identity is not None:
+        have = _chunk_identity(c)
+        differ = sorted(k for k in identity if have.get(k) != identity[k])
+        if differ:
+            return False, f"made with other settings ({', '.join(differ)})"
     if not c.get("finished_utc"):
         return False, "no completion marker"
     rows = c.get("rows")
@@ -297,8 +363,9 @@ def run_chunk(args, qdoc: dict, questions: list[dict], arm: str, start: int, end
     chunk_dir = Path(args.out_dir) / "chunks"
     chunk_dir.mkdir(parents=True, exist_ok=True)
     path = chunk_dir / _chunk_name(arm, start, end)
+    identity = _identity(args, qdoc, questions, arm)
     if path.exists():
-        ok, why = chunk_complete(path, questions, start, end)
+        ok, why = chunk_complete(path, questions, start, end, identity)
         if ok:
             print(f"skip {path.name}: already done", flush=True)
             return path
@@ -307,37 +374,27 @@ def run_chunk(args, qdoc: dict, questions: list[dict], arm: str, start: int, end
         print(
             f"rerun {path.name}: existing file incomplete ({why}); kept as {aside.name}", flush=True
         )
-    options = {"temperature": 0, "seed": 42, "num_predict": 256}
-    client = DeterministicOllamaClient(args.ollama_url, options=options, think=False)
+    client = DeterministicOllamaClient(args.ollama_url, options=dict(_DECODING), think=False)
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
     t0 = time.perf_counter()
     common = {
-        "corpus": args.corpus_label or qdoc.get("version"),
-        "questions_file": args.questions_label or args.questions,
-        "question_count": len(questions),
-        "model": args.model,
+        **_settings(args, qdoc, questions),
         "model_digest": _model_digest(args.ollama_url, args.model),
-        "decoding": {**options, "think": False},
-        "tool": {
-            "name": COHORT_TOOL_NAME,
-            "description": COHORT_TOOL_DESCRIPTION,
-            "n_results": args.n_results,
-            "max_chars": args.max_chars,
-        },
-        "system_prompt": COHORT_SYSTEM_PROMPT,
-        "max_turns": args.max_turns,
         "versions": _versions(args.ollama_url),
         "notes": args.note,
     }
     part = questions[start:end]
-    chunk: dict = {"arm": arm, "range": [start, end], "common": common, "started_utc": started}
+    chunk: dict = {
+        "arm": arm,
+        "range": [start, end],
+        "common": common,
+        "system": identity["system"],
+        "started_utc": started,
+    }
     if arm == "closed-book":
         chunk["rows"] = _closed_book_rows(client, args.model, part)
     else:
-        systems = _systems_by_name(args.system)
-        if arm not in systems:
-            raise SystemExit(f"--arm {arm!r} is not a --system name ({', '.join(systems)})")
-        kind, spath, collection = systems[arm]
+        kind, spath, collection = identity["system"]
         adapter = _open_adapter(kind, spath, collection, args.n_results)
         try:
             chunk["kind"] = kind
@@ -358,17 +415,51 @@ def run_chunk(args, qdoc: dict, questions: list[dict], arm: str, start: int, end
     return path
 
 
-def merge(args, n_questions: int) -> int:
-    """Chunks → closed_book.json, <system>.json and summary.json. Refuses on a gap."""
+def _refuse(why: str) -> int:
+    print(f"REFUSE: {why}", file=sys.stderr)
+    return 3
+
+
+def merge(args, questions: list[dict]) -> int:
+    """Chunks → closed_book.json, <system>.json and summary.json.
+
+    Refuses, writing nothing, on: a chunk that is not finished (``chunk_complete``:
+    row ids and count, completion marker, no error rows), a gap or overlap, an
+    arm that does not cover every question, or chunks made with different
+    settings (``_identity``; the system may differ only between arms) or with
+    different model digests (a model re-pulled under the same tag).
+    """
+    n_questions = len(questions)
     out_dir = Path(args.out_dir)
     chunk_dir = out_dir / "chunks"
     arms = ["closed-book", *_systems_by_name(args.system)]
     merged: dict[str, dict] = {}
+    by_arm: dict[str, list[dict]] = {}
+    run_settings: set[str] = set()
+    run_digests: set[str] = set()
     for arm in arms:
-        chunks = sorted(
-            (json.loads(p.read_text()) for p in chunk_dir.glob(f"{arm}__*.json")),
-            key=lambda c: c["range"][0],
-        )
+        chunks = []
+        for p in sorted(chunk_dir.glob(f"{arm}__*.json")):
+            try:
+                c = json.loads(p.read_text())
+                start, end = c["range"]
+            except (OSError, ValueError, KeyError, TypeError) as exc:
+                return _refuse(f"{p.name} is unreadable ({type(exc).__name__})")
+            ok, why = chunk_complete(p, questions, start, end)
+            if not ok:
+                return _refuse(f"{p.name} is not a finished chunk ({why})")
+            chunks.append(c)
+        chunks.sort(key=lambda c: c["range"][0])
+        idents = {json.dumps(_chunk_identity(c), sort_keys=True) for c in chunks}
+        if len(idents) > 1:
+            return _refuse(f"{arm}'s chunks were made with different settings")
+        for c in chunks:
+            ident = _chunk_identity(c)
+            ident.pop("system")
+            run_settings.add(json.dumps(ident, sort_keys=True))
+            digest = (c.get("common") or {}).get("model_digest")
+            if digest:  # None: Ollama did not report one; nothing to compare
+                run_digests.add(digest)
         pos = 0
         for c in chunks:
             if c["range"][0] != pos:
@@ -378,6 +469,12 @@ def merge(args, n_questions: int) -> int:
         if pos != n_questions or not chunks:
             print(f"REFUSE: {arm} covers 0..{pos} of {n_questions}", file=sys.stderr)
             return 3
+        by_arm[arm] = chunks
+    if len(run_settings) > 1:
+        return _refuse("the arms were made with different settings")
+    if len(run_digests) > 1:
+        return _refuse(f"the chunks were made with {len(run_digests)} different model digests")
+    for arm, chunks in by_arm.items():
         merged[arm] = {
             "common": chunks[0]["common"],
             "kind": chunks[0].get("kind"),
@@ -498,7 +595,7 @@ def main(argv: list[str] | None = None) -> int:
         questions = questions[: args.limit]
 
     if args.merge:
-        return merge(args, len(questions))
+        return merge(args, questions)
     if args.arm:
         if not args.range or ":" not in args.range:
             raise SystemExit("--arm needs --range START:END")
@@ -507,7 +604,11 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit(f"--range {args.range} is outside 0:{len(questions)}")
         if args.check_chunk:
             path = Path(args.out_dir) / "chunks" / _chunk_name(args.arm, a, b)
-            ok, why = chunk_complete(path, questions, a, b) if path.exists() else (False, "missing")
+            ok, why = (
+                chunk_complete(path, questions, a, b, _identity(args, qdoc, questions, args.arm))
+                if path.exists()
+                else (False, "missing")
+            )
             print(f"{path.name}: {why}")
             return 0 if ok else 1
         run_chunk(args, qdoc, questions, args.arm, a, b)
@@ -515,7 +616,7 @@ def main(argv: list[str] | None = None) -> int:
     # Everything in one process (a small corpus or a smoke run): one chunk per arm.
     for arm in ["closed-book", *_systems_by_name(args.system)]:
         run_chunk(args, qdoc, questions, arm, 0, len(questions))
-    return merge(args, len(questions))
+    return merge(args, questions)
 
 
 if __name__ == "__main__":

@@ -31,6 +31,8 @@ _FAKE = textwrap.dedent(
         if "id" not in msg:
             continue  # notifications/initialized
         if msg["method"] == "initialize":
+            if MODE == "silent_init":
+                continue
             print(json.dumps({{"jsonrpc": "2.0", "method": "notifications/message", "params": {{}}}}), flush=True)
             res = {{"protocolVersion": "2025-06-18", "capabilities": {{}}, "serverInfo": {{"name": "fake"}}}}
         elif msg["method"] == "tools/call":
@@ -122,3 +124,25 @@ def test_unknown_transport_is_rejected(fake, tmp_path):
     b, _ = fake()
     with pytest.raises(ValueError, match="unknown transport"):
         LonghandAdapter(bin_path=str(b), home_dir=str(tmp_path), transport="grpc")
+
+
+def test_a_server_that_never_initializes_is_not_left_running(fake, tmp_path, monkeypatch):
+    """The client object never reaches the adapter, so it must end its own child."""
+    import sme.adapters.longhand as longhand
+
+    b, _ = fake("silent_init")
+    started = []
+    real_popen = longhand.subprocess.Popen
+
+    def popen(*args, **kwargs):
+        proc = real_popen(*args, **kwargs)
+        started.append(proc)
+        return proc
+
+    monkeypatch.setattr(longhand.subprocess, "Popen", popen)
+    a = LonghandAdapter(bin_path=str(b), home_dir=str(tmp_path), transport="mcp", timeout_s=1.0)
+    for _ in range(2):
+        r = a.query("x")
+        assert r.error.startswith("TIMEOUT") and a._mcp is None
+    assert len(started) == 2
+    assert all(p.poll() is not None for p in started)

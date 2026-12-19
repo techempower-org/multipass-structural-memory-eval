@@ -380,15 +380,21 @@ class _McpStdioClient:
             out.put(None)  # EOF
 
         threading.Thread(target=_pump, args=(self.proc.stdout, self._lines), daemon=True).start()
-        self._request(
-            "initialize",
-            {
-                "protocolVersion": self.PROTOCOL_VERSION,
-                "capabilities": {},
-                "clientInfo": {"name": "sme-eval", "version": "0"},
-            },
-        )
-        self._send({"jsonrpc": "2.0", "method": "notifications/initialized"})
+        try:
+            self._request(
+                "initialize",
+                {
+                    "protocolVersion": self.PROTOCOL_VERSION,
+                    "capabilities": {},
+                    "clientInfo": {"name": "sme-eval", "version": "0"},
+                },
+            )
+            self._send({"jsonrpc": "2.0", "method": "notifications/initialized"})
+        except BaseException:
+            # The caller never gets this object, so nothing else could close the
+            # child; ending it also ends the reader thread (EOF on stdout).
+            self.close()
+            raise
 
     def _send(self, msg: dict) -> None:
         assert self.proc.stdin is not None

@@ -2353,37 +2353,54 @@ class _TextToStderr(io.TextIOBase):
 
 
 def _run_json_to_stdout(args: argparse.Namespace) -> int:
-    """Run the verb with --json and no PATH: one JSON document on stdout, the text on stderr, the exit code unchanged."""
+    """Run the verb with --json and no PATH: one JSON document on stdout, the text on stderr, the exit code unchanged.
+
+    Every step after the parse is inside the wrapper: the temporary directory, the verb, and the read of its report.
+    An OSError in either of the first or last is an envelope with "error" (exit 1 if the verb never ran, else the
+    verb's own exit), never an empty stdout. A SystemExit with a message keeps it, as Python prints it (stderr, and
+    the envelope's output)."""
     out = sys.stdout
     text = _TextToStderr()
     error = None
-    with tempfile.TemporaryDirectory(prefix="sme-eval-json-") as tmp:
-        report = Path(tmp) / "report.json"
-        if args.command in _JSON_NATIVE:
-            args.json = report  # the verb writes its report here, exactly as it writes --json PATH
-        with contextlib.redirect_stdout(text):
-            try:
-                rc = args.func(args)
-            except SystemExit as e:
-                rc = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
-            except Exception as e:  # noqa: BLE001 -- said in the envelope, the traceback on stderr, exit 1
-                traceback.print_exc()
-                error = f"{type(e).__name__}: {e}"
-                rc = 1
-        rc = 0 if rc is None else rc
-        if args.command in _JSON_NATIVE and error is None and report.is_file():
-            doc = report.read_text()
-            out.write(doc if doc.endswith("\n") else doc + "\n")
-        else:
-            envelope: dict[str, Any] = {
-                "command": args.command,
-                "ok": rc == 0 and error is None,
-                "exit_code": rc,
-                "output": text.lines(),
-            }
-            if error is not None:
-                envelope["error"] = error
-            out.write(json.dumps(envelope, indent=2, default=str) + "\n")
+    doc = None
+    rc: Any = 1
+    try:
+        with tempfile.TemporaryDirectory(prefix="sme-eval-json-") as tmp:
+            report = Path(tmp) / "report.json"
+            if args.command in _JSON_NATIVE:
+                args.json = report  # the verb writes its report here, exactly as it writes --json PATH
+            with contextlib.redirect_stdout(text):
+                try:
+                    rc = args.func(args)
+                except SystemExit as e:
+                    if e.code is None or isinstance(e.code, int):
+                        rc = e.code
+                    else:  # sys.exit("message"): Python prints the message and exits 1
+                        print(e.code)
+                        rc = 1
+                except Exception as e:  # noqa: BLE001 -- said in the envelope, the traceback on stderr, exit 1
+                    traceback.print_exc()
+                    error = f"{type(e).__name__}: {e}"
+                    rc = 1
+            rc = 0 if rc is None else rc
+            if args.command in _JSON_NATIVE and error is None and report.is_file():
+                doc = report.read_text()
+    except OSError as e:  # the temporary directory, or reading the report back
+        traceback.print_exc()
+        error = f"{type(e).__name__}: {e}"
+        doc = None
+    if doc is not None:
+        out.write(doc if doc.endswith("\n") else doc + "\n")
+    else:
+        envelope: dict[str, Any] = {
+            "command": args.command,
+            "ok": rc == 0 and error is None,
+            "exit_code": rc,
+            "output": text.lines(),
+        }
+        if error is not None:
+            envelope["error"] = error
+        out.write(json.dumps(envelope, indent=2, default=str) + "\n")
     out.flush()
     return rc
 

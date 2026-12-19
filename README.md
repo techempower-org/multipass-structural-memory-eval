@@ -128,10 +128,13 @@ Need the spec? Start at [docs/sme_spec_v8.md](docs/sme_spec_v8.md).
 - `--json` with no PATH, or `--json -`, prints that same report as the only thing on stdout (one JSON document), and
   the human report goes to stderr: `sme-eval cat3 --adapter flat ... --json | jq .`
 - `compile-wiki` prints text only, so its `--json` (no PATH) prints one envelope:
-  `{"command", "ok", "exit_code", "output": [lines]}`. So does any verb that stops before writing its report (an error,
-  an unimplemented sub-test), so stdout always holds exactly one JSON document.
+  `{"command", "ok", "exit_code", "output": [lines]}`. So does a verb that stops before writing its report (an error,
+  a refusal), so in this mode stdout holds exactly one JSON document.
+- These guarantees start once the arguments parse: a usage error (an unknown option, a value outside its choices) is
+  argparse's own message on stderr and exit 2, with nothing on stdout.
 - The exit code is the verb's own in every mode (for example `cat9`: 0 healthy, 1 a failed probe, 2 an empty
-  manifest). An exception in `--json` mode is an envelope with `"error"` and exit 1, its traceback on stderr.
+  manifest). With `--json` and no PATH, an exception is an envelope with `"error"` and exit 1, its traceback on
+  stderr; with `--json PATH` or no `--json`, an exception is Python's own traceback and exit 1, as before.
 
 ## Corpora
 

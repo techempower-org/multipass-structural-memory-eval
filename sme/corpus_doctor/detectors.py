@@ -40,17 +40,23 @@ def detect_duplicate_entities(
     matching what ``InjectionResult.expected_duplicate_ids`` records.
     The kept representative is the highest-degree id (the dedup
     convention: the canonical entity others converged on); ties broken
-    by id for determinism.
+    by lowest id for determinism (an injected duplicate id extends its
+    original's id, so it sorts after the original and is never kept).
+
+    ``collision_example_limit`` is raised to cover every entity so the
+    report's display cap cannot drop collision groups.
     """
     from sme.categories.ingestion_integrity import score_ingestion_integrity
 
-    report = score_ingestion_integrity(entities, edges)
+    report = score_ingestion_integrity(
+        entities, edges, collision_example_limit=len(entities) + 1
+    )
     flagged: set[str] = set()
     for group in report.collision_groups:
         if len(group.ids) < 2:
             continue
         degrees = group.id_degrees or {}
-        keep = max(group.ids, key=lambda i: (degrees.get(i, 0), i))
+        keep = min(group.ids, key=lambda i: (-degrees.get(i, 0), i))
         flagged.update(i for i in group.ids if i != keep)
     return flagged
 

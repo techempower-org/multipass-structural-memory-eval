@@ -346,3 +346,49 @@ def test_all_five_defect_types_dispatch(clean_graph):
     for dt in DEFECT_TYPES:
         res = doc.inject(dt, ents, edges, count=1)
         assert res.defects and res.defects[0].defect_type == dt
+
+
+# --- #264: duplicate-detection recall on realistic graphs ------------------
+
+def _dup_of(orig: Entity, n: int) -> Entity:
+    """An injected duplicate, shaped as CorpusDoctor.inject_duplicate_entity makes one."""
+    return Entity(
+        id=f"{orig.id}__dup_{n:06d}",
+        name=orig.name,
+        entity_type=orig.entity_type,
+        properties={**orig.properties, "_injected_duplicate_of": orig.id},
+    )
+
+
+def test_injected_duplicates_are_not_truncated_behind_native_collision_groups():
+    # 12 native collision groups (size 3) outrank the injected pairs (size 2) in the report's size-sorted
+    # examples; with the default limit of 10 the injected ones fell off the end and read as misses
+    ents, edges = [], []
+    for k in range(12):
+        group = [Entity(id=f"n{k}_{j}", name=f"Native{k}", entity_type="Thing") for j in range(3)]
+        ents += group
+        edges += [Edge(source_id=group[0].id, target_id=group[j].id, edge_type="rel") for j in (1, 2)]
+    originals = [Entity(id=f"o{i}", name=f"Solo{i}", entity_type="Thing") for i in range(3)]
+    ents += originals
+    edges += [Edge(source_id=o.id, target_id="n0_0", edge_type="rel") for o in originals]
+    dups = [_dup_of(o, i) for i, o in enumerate(originals)]
+    flagged = detect_duplicate_entities(ents + dups, edges)
+    assert {d.id for d in dups} <= flagged
+    assert not {o.id for o in originals} & flagged
+
+
+def test_an_orphan_original_keeps_itself_and_flags_its_injected_clone(clean_graph):
+    # both the original and its clone have degree 0: the tie-break must keep the original
+    ents, edges = clean_graph
+    iso = Entity(id="iso", name="Isolated", entity_type="Thing")
+    dup = _dup_of(iso, 1)
+    flagged = detect_duplicate_entities([*ents, iso, dup], edges)
+    assert flagged == {dup.id}
+
+
+def test_a_degree_tie_without_an_injected_id_still_keeps_the_largest_id(clean_graph):
+    # the old tie-break, unchanged where no id is injected
+    ents, edges = clean_graph
+    twins = [Entity(id="x1", name="Twin", entity_type="Thing"), Entity(id="x2", name="Twin", entity_type="Thing")]
+    flagged = detect_duplicate_entities([*ents, *twins], edges)
+    assert flagged == {"x1"}

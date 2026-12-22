@@ -445,8 +445,10 @@ class EngramAdapter(SMEAdapter):
                 answer="", context_string="", error=f"{type(e).__name__}: {e}"
             )
 
+        # engram's published recall schema (https://engram.am/docs/mcp-tools): ``context`` is one string and the
+        # retrieved memories are ``memories: [{id, type, score, source}]``; there is no ``_ids`` field (#265).
         context = resp.get("context") if isinstance(resp, dict) else None
-        ids = (resp.get("_ids") if isinstance(resp, dict) else None) or []
+        memories = (resp.get("memories") if isinstance(resp, dict) else None) or []
         retrieval_path = [f"recall:k={k}", f"include_graph={ig}", f"db={self.db_dir}"]
         if not context:
             return QueryResult(
@@ -454,21 +456,34 @@ class EngramAdapter(SMEAdapter):
                 retrieval_path=retrieval_path,
             )
 
-        context_string = "\n".join(str(c) for c in context)
+        # a string as it is (joining a string per character garbled it); a list of lines, from an older or other
+        # server, joined by newlines
+        context_string = context if isinstance(context, str) else "\n".join(str(c) for c in context)
         retrieved: list[Entity] = []
-        for i, mem_id in enumerate(ids):
-            mem_id = str(mem_id)
+        for m in memories:
+            if not isinstance(m, dict) or m.get("id") is None:
+                continue
+            mem_id = str(m["id"])
             corpus_id = self._id_map.get(mem_id, mem_id)
+            properties: dict[str, Any] = {
+                "_table": "engram_memory",
+                "rank": len(retrieved) + 1,
+                "source_id": corpus_id,
+            }
+            try:  # engram sends the score as a string ("0.940")
+                properties["score"] = float(m["score"])
+            except (KeyError, TypeError, ValueError):
+                pass
+            if m.get("type") is not None:
+                properties["memory_type"] = str(m["type"])
+            if m.get("source") is not None:
+                properties["engram_source"] = str(m["source"])
             retrieved.append(
                 Entity(
                     id=mem_id,
                     name=corpus_id,
                     entity_type="engram:memory",
-                    properties={
-                        "_table": "engram_memory",
-                        "rank": i + 1,
-                        "source_id": corpus_id,
-                    },
+                    properties=properties,
                 )
             )
         return QueryResult(

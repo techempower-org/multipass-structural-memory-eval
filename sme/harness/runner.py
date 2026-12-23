@@ -447,6 +447,8 @@ class AnthropicRunner(ModelRunner):
                         }
                     )
                 messages.append({"role": "user", "content": tool_results})
+            else:
+                trace.error = f"no final answer after {self.max_turns} turns"
         except Exception as exc:  # noqa: BLE001 — surface API errors as trace state
             trace.error = f"{type(exc).__name__}: {exc}"
 
@@ -717,6 +719,8 @@ class OllamaRunner(ModelRunner):
                             "content": record.response or record.error or "",
                         }
                     )
+            else:
+                trace.error = f"no final answer after {self.max_turns} turns"
         except Exception as exc:  # noqa: BLE001 — surface API errors as trace state
             trace.error = f"{type(exc).__name__}: {exc}"
 
@@ -740,12 +744,18 @@ def trace_to_outcome(trace: HandshakeTrace) -> Cat9aQueryOutcome:
     answer travels separately in ``answer``.
     """
     context = "\n\n".join(r.response for r in trace.tool_calls_succeeded if r.response)
+    error = trace.error
+    if error is None and trace.tool_calls_attempted and not trace.tool_calls_succeeded:
+        # Every call the model made failed, so nothing was retrieved: an
+        # errored question (still counted as invoked), not a clean miss.
+        failed = trace.tool_calls_attempted[0]
+        error = f"tool call failed: {failed.error or 'no response'}"
     return Cat9aQueryOutcome(
         question_id="",
         tool_calls=len(trace.tool_calls_attempted),
         context=context,
         answer=trace.final_text or "",
-        error=trace.error,
+        error=error,
     )
 
 
@@ -756,8 +766,8 @@ def runner_driver(
 
     Each call runs one model turn with the manifest's tools wired in and
     returns its outcome, with the turn's wall-clock time in
-    ``latency_ms``. A runner exception propagates, and ``run_cat9a``
-    records it as an errored question.
+    ``latency_ms``. A runner exception becomes an errored outcome that
+    keeps the time the failed turn took.
 
     This measures tool *use* (invocation rate, latency). It is not an
     extraction path: nothing the model writes is stored anywhere.
@@ -768,8 +778,12 @@ def runner_driver(
 
     def _drive(question: str) -> Cat9aQueryOutcome:
         start = time.perf_counter()
-        trace = runner.run(question, tools)
-        outcome = trace_to_outcome(trace)
+        try:
+            outcome = trace_to_outcome(runner.run(question, tools))
+        except Exception as exc:  # noqa: BLE001 — keep the failed turn's time
+            outcome = Cat9aQueryOutcome(
+                question_id="", tool_calls=0, error=f"{type(exc).__name__}: {exc}"
+            )
         outcome.latency_ms = (time.perf_counter() - start) * 1000
         return outcome
 

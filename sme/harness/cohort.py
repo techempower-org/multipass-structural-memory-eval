@@ -29,6 +29,7 @@ Stdlib only; no network beyond the ollama URL the caller passes.
 
 from __future__ import annotations
 
+import inspect
 import json
 import time
 from collections.abc import Callable
@@ -66,8 +67,14 @@ def search_descriptor(
     the runner records the call as attempted but not succeeded.
     """
 
+    params = inspect.signature(adapter.query).parameters
+    takes_n_results = "n_results" in params or any(
+        p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()
+    )
+    query_kwargs = {"n_results": n_results} if takes_n_results else {}
+
     def _search(query: str) -> str:
-        result = timed_query(adapter, query, n_results=n_results)
+        result = timed_query(adapter, query, **query_kwargs)
         if result.error:
             raise RuntimeError(result.error)
         return (result.context_string or "")[:max_chars]

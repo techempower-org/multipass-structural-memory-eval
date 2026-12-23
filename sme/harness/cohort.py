@@ -34,8 +34,8 @@ import time
 from collections.abc import Callable
 
 from sme.adapters.base import HarnessDescriptor, ProbeResult, SMEAdapter
-from sme.categories.harness_integration import Cat9aQueryOutcome
-from sme.harness.runner import HandshakeTrace
+from sme.harness.runner import trace_to_outcome  # noqa: F401 — re-exported
+from sme.harness.wrapper import timed_query
 
 COHORT_TOOL_NAME = "memory_search"
 COHORT_TOOL_DESCRIPTION = (
@@ -67,7 +67,7 @@ def search_descriptor(
     """
 
     def _search(query: str) -> str:
-        result = adapter.query(query, n_results=n_results)
+        result = timed_query(adapter, query, n_results=n_results)
         if result.error:
             raise RuntimeError(result.error)
         return (result.context_string or "")[:max_chars]
@@ -105,23 +105,6 @@ def search_descriptor(
             "n_results": n_results,
             "max_chars": max_chars,
         },
-    )
-
-
-def trace_to_outcome(trace: HandshakeTrace) -> Cat9aQueryOutcome:
-    """Map a runner trace onto the 9a scorer's outcome.
-
-    ``context`` is only what the tool returned (succeeded calls), never the
-    model's answer, so ``run_cat9a``'s recall is retrieval recall. The
-    answer travels separately in ``answer``.
-    """
-    context = "\n\n".join(r.response for r in trace.tool_calls_succeeded if r.response)
-    return Cat9aQueryOutcome(
-        question_id="",
-        tool_calls=len(trace.tool_calls_attempted),
-        context=context,
-        answer=trace.final_text or "",
-        error=trace.error,
     )
 
 

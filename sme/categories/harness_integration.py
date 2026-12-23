@@ -325,6 +325,9 @@ class Cat9aQueryOutcome:
     context: str = ""
     answer: str = ""
     error: Optional[str] = None
+    # Wall-clock time of the whole model turn (tool loop included), in
+    # milliseconds. 0.0 when the driver does not measure it.
+    latency_ms: float = 0.0
 
     @property
     def invoked(self) -> bool:
@@ -390,6 +393,18 @@ class Cat9aResult:
         if not self.readings:
             return 0.0
         return sum(1 for r in self.readings if r.hit) / len(self.readings)
+
+    @property
+    def mean_latency_ms(self) -> Optional[float]:
+        """Mean turn latency over the questions whose driver measured one.
+
+        ``None`` when no reading carries a latency (a driver that does
+        not time its turns), so a missing measurement never reads as 0 ms.
+        """
+        timed = [r.outcome.latency_ms for r in self.readings if r.outcome.latency_ms > 0]
+        if not timed:
+            return None
+        return sum(timed) / len(timed)
 
     @property
     def band(self) -> str:
@@ -510,6 +525,8 @@ def format_cat9a_report(result: Cat9aResult, *, source_label: str = "") -> str:
         f"  Recall (substring): {result.mean_recall:.1%} mean, "
         f"{result.hit_rate:.1%} hit-rate"
     )
+    if result.mean_latency_ms is not None:
+        lines.append(f"  Turn latency: {result.mean_latency_ms:.0f} ms mean")
     if result.errored_questions:
         lines.append(f"  Errored questions: {result.errored_questions} (counted as no-invoke)")
     lines.append("")

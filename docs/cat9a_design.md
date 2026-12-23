@@ -1,21 +1,34 @@
 # Cat 9a — Invocation Rate (The Handshake), by hop depth
 
-**Status:** MockRunner (no-cost floor) **and** AnthropicRunner (real
-tool-use loop) both shipped and tested offline. The one paid step
-remaining is an actual Claude run against a corpus.
-**Code:** `sme/harness/runner.py` (`MockRunner`, `AnthropicRunner`),
-`sme/categories/harness_integration.py` (`run_cat9a` /
-`format_cat9a_report` / `Cat9aResult`), CLI `sme-eval cat9 --subtest 9a
-[--model anthropic --invocation-mode auto|forced]`, tests
-`tests/test_cat9a_invocation.py` + `tests/test_cat9a_anthropic_runner.py`.
+**Status:** three runners ship and are tested offline: `MockRunner`
+(no-cost floor), `OllamaRunner` (a local model, no API cost) and
+`AnthropicRunner` (a hosted tool-use loop, paid). Every runner drives the
+fork's scorer, `run_cat9a(questions, driver, orchestrator=, tau2=)`,
+through one seam, `runner_driver(runner, manifest)`.
+**Code:** `sme/harness/runner.py` (the runners, `trace_to_outcome`,
+`runner_driver`), `sme/categories/harness_integration.py` (`run_cat9a` /
+`format_cat9a_report` / `Cat9aResult`), CLI
+`sme-eval cat9 --subtest 9a --questions <questions.yaml>
+[--runner mock|ollama|anthropic] [--model ID] [--invocation-mode auto|forced]
+[--tool manifest|search]`, tests `tests/test_cat9a_runner_driver.py`,
+`tests/test_cat9a_ollama_runner.py`, `tests/test_cat9a_anthropic_runner.py`.
+The Tau2 orchestrator ladder (`sme/eval/cat9a_orchestrators.py`,
+`scripts/cat9a_invocation_rate.py`) feeds the same scorer.
 
-**Real against any adapter.** `run_cat9a` synthesizes a tool executor
-from the required `adapter.query()` for any surface lacking an explicit
-`properties["execute"]`, so a model tool-call drives genuine
-per-question retrieval — no per-adapter wiring needed. (No shipped
-adapter declares `execute` today; mempalace's manifest carries only
-metadata, familiar's returns `[]` because its `ToolCall`/`MCPResource`
-types were never created.)
+**The tool the model gets.** `--tool manifest` (default) hands the model
+the adapter's declared harness manifest. A surface without
+`properties["execute"]` falls back to its 9b dry-call, which ignores the
+model's query, so recall there says little. `--tool search` gives every
+adapter the same executable tool over its own `adapter.query()`
+(`sme/harness/cohort.py`), timed by `sme/harness/wrapper.py`.
+
+**Scope of the local runner.** `OllamaRunner` measures how a local model
+uses a memory tool (invocation rate, result use, turn latency). It is not
+an entity or edge extraction path.
+
+**Cost gate.** `--runner anthropic` refuses to start without
+`--confirm-cost` and prints how many questions and model calls a run
+would spend.
 
 ## Why this exists
 

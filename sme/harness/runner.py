@@ -46,6 +46,7 @@ from dataclasses import dataclass, field
 from typing import Callable, Optional
 
 from sme.adapters.base import HarnessDescriptor, ProbeResult
+from sme.categories.harness_integration import Cat9aQueryOutcome
 
 
 # --- Trace types ------------------------------------------------------
@@ -579,6 +580,10 @@ class OllamaRunner(ModelRunner):
     with the same signature. When ``client is None``, a stdlib-only
     ``urllib`` transport is built lazily on the first ``run()`` so tests
     never touch localhost.
+
+    Scope: this runner measures how a local model *uses* a memory tool
+    (invocation rate, result use, turn latency) at no API cost. It is not
+    an entity or edge extraction path, and should not be repurposed as one.
     """
 
     def __init__(
@@ -716,3 +721,56 @@ class OllamaRunner(ModelRunner):
             trace.error = f"{type(exc).__name__}: {exc}"
 
         return trace
+
+
+# --- Cat 9a driver seam ------------------------------------------------
+#
+# ``run_cat9a`` takes a ``driver: (question_text) -> Cat9aQueryOutcome``
+# that owns the model, the tool loop and the memory backend. A runner
+# above returns a ``HandshakeTrace`` for one question. The two functions
+# below join them, so every runner (mock, Anthropic, local Ollama) drives
+# the same scorer as the orchestrators in ``sme.eval.cat9a_orchestrators``.
+
+
+def trace_to_outcome(trace: HandshakeTrace) -> Cat9aQueryOutcome:
+    """Map a runner trace onto the 9a scorer's outcome.
+
+    ``context`` is only what the tool returned (succeeded calls), never the
+    model's answer, so ``run_cat9a``'s recall is retrieval recall. The
+    answer travels separately in ``answer``.
+    """
+    context = "\n\n".join(r.response for r in trace.tool_calls_succeeded if r.response)
+    return Cat9aQueryOutcome(
+        question_id="",
+        tool_calls=len(trace.tool_calls_attempted),
+        context=context,
+        answer=trace.final_text or "",
+        error=trace.error,
+    )
+
+
+def runner_driver(
+    runner: ModelRunner, manifest: list[HarnessDescriptor]
+) -> Callable[[str], Cat9aQueryOutcome]:
+    """Adapt ``runner`` into a ``run_cat9a`` driver over ``manifest``.
+
+    Each call runs one model turn with the manifest's tools wired in and
+    returns its outcome, with the turn's wall-clock time in
+    ``latency_ms``. A runner exception propagates, and ``run_cat9a``
+    records it as an errored question.
+
+    This measures tool *use* (invocation rate, latency). It is not an
+    extraction path: nothing the model writes is stored anywhere.
+    """
+    if not manifest:
+        raise ValueError("runner_driver needs at least one harness descriptor")
+    tools = list(manifest)
+
+    def _drive(question: str) -> Cat9aQueryOutcome:
+        start = time.perf_counter()
+        trace = runner.run(question, tools)
+        outcome = trace_to_outcome(trace)
+        outcome.latency_ms = (time.perf_counter() - start) * 1000
+        return outcome
+
+    return _drive

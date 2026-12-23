@@ -1663,20 +1663,153 @@ def cmd_cat2c(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cat9a_runner(args: argparse.Namespace, questions: list[dict]):
+    """Build the 9a model runner named by ``--runner``."""
+    from sme.harness.runner import AnthropicRunner, MockRunner, OllamaRunner
+
+    kind = getattr(args, "runner", "mock") or "mock"
+    mode = getattr(args, "invocation_mode", "auto") or "auto"
+    max_turns = getattr(args, "max_turns", 6) or 6
+    if kind == "mock":
+        hops = {q.get("text", ""): int(q.get("min_hops", 1) or 1) for q in questions}
+        return MockRunner(
+            getattr(args, "mock_mode", "always") or "always",
+            max_hops=getattr(args, "max_hops", 2),
+            hop_of=lambda text: hops.get(text, 1),
+        )
+    if kind == "ollama":
+        kwargs = {"invocation_mode": mode, "max_turns": max_turns}
+        if getattr(args, "model", None):
+            kwargs["model"] = args.model
+        if getattr(args, "ollama_url", None):
+            kwargs["base_url"] = args.ollama_url
+        return OllamaRunner(**kwargs)
+    if kind == "anthropic":
+        kwargs = {"invocation_mode": mode, "max_turns": max_turns}
+        if getattr(args, "model", None):
+            kwargs["model"] = args.model
+        return AnthropicRunner(**kwargs)
+    raise ValueError(f"unknown runner: {kind!r}")
+
+
+def _cmd_cat9a(args: argparse.Namespace) -> int:
+    """Sub-test 9a (invocation rate) through a model runner.
+
+    The runner (mock, local Ollama, or Anthropic) gets each question with
+    the memory tool wired in; ``run_cat9a`` scores whether it invoked the
+    tool and what the tool returned. ``--tool manifest`` hands the model
+    the adapter's declared harness manifest; ``--tool search`` hands every
+    adapter the same executable search tool over its own ``query()``.
+    """
+    import yaml
+
+    from sme.categories.harness_integration import format_cat9a_report, run_cat9a
+    from sme.harness.runner import runner_driver
+
+    if not getattr(args, "questions", None):
+        print("Sub-test 9a needs --questions YAML (a corpus questions.yaml).")
+        return 2
+    qdoc = yaml.safe_load(Path(args.questions).read_text()) or {}
+    questions = list(qdoc.get("questions", []) or [])
+    if getattr(args, "limit", None):
+        questions = questions[: args.limit]
+    if not questions:
+        print(f"No questions in {args.questions}.")
+        return 2
+
+    kind = getattr(args, "runner", "mock") or "mock"
+    if kind == "anthropic" and not getattr(args, "confirm_cost", False):
+        max_turns = getattr(args, "max_turns", 6) or 6
+        print(
+            f"The anthropic runner spends API credit: {len(questions)} questions, "
+            f"up to {max_turns} model calls each. Re-run with --confirm-cost "
+            "to spend it."
+        )
+        return 2
+
+    adapter = _load_adapter_from_args(args)
+    try:
+        if getattr(args, "tool", "manifest") == "search":
+            from sme.harness.cohort import search_descriptor
+
+            manifest = [search_descriptor(adapter)]
+        else:
+            manifest = list(adapter.get_harness_manifest() or [])
+        if not manifest:
+            print(
+                f"{args.adapter} declares no harness surface for the model to "
+                "call. Use --tool search to give it one over the adapter's query()."
+            )
+            return 2
+
+        runner = _cat9a_runner(args, questions)
+        result = run_cat9a(
+            questions,
+            runner_driver(runner, manifest),
+            orchestrator=getattr(runner, "name", kind),
+        )
+    finally:
+        adapter.close()
+
+    print()
+    print("=" * 70)
+    print(f" {args.adapter} ({_source_label(args)})")
+    print("=" * 70)
+    print(format_cat9a_report(result, source_label=_source_label(args)))
+
+    if args.json:
+        out = {
+            "adapter": args.adapter,
+            "source": _source_label(args),
+            "subtest": "9a",
+            "runner": kind,
+            "tool": getattr(args, "tool", "manifest"),
+            "orchestrator": result.orchestrator,
+            "corpus_version": qdoc.get("version", ""),
+            "total_questions": result.total_questions,
+            "invoked_questions": result.invoked_questions,
+            "errored_questions": result.errored_questions,
+            "invocation_rate": result.invocation_rate,
+            "mean_recall": result.mean_recall,
+            "hit_rate": result.hit_rate,
+            "mean_latency_ms": result.mean_latency_ms,
+            "band": result.band,
+            "questions": [
+                {
+                    "id": r.question_id,
+                    "tool_calls": r.outcome.tool_calls,
+                    "invoked": r.outcome.invoked,
+                    "matched_sources": r.matched_sources,
+                    "recall": r.recall,
+                    "latency_ms": r.outcome.latency_ms,
+                    "error": r.outcome.error,
+                }
+                for r in result.readings
+            ],
+        }
+        Path(args.json).write_text(json.dumps(out, indent=2, default=str))
+        print(f"\nJSON report written to {args.json}")
+
+    # Exit code: 0 when every question ran, 1 when any errored. The
+    # invocation rate itself is a reading, not a pass/fail.
+    return 0 if result.errored_questions == 0 else 1
+
+
 def cmd_cat9(args: argparse.Namespace) -> int:
     """Run Category 9 (harness integration) against a system.
 
-    Current scope: sub-test 9b (call-through success) only. Other
-    sub-tests (9a, 9c–9g) are spec'd in ``docs/sme_spec_v8.md §
-    Category 9`` and will require a real model runtime / per-harness
-    shims — implementations are tracked separately.
+    Sub-tests: 9b (call-through success, no model) and 9a (invocation
+    rate, through a model runner). 9c–9g are spec'd in
+    ``docs/sme_spec_v8.md § Category 9``.
     """
     subtest = getattr(args, "subtest", "9b") or "9b"
 
+    if subtest == "9a":
+        return _cmd_cat9a(args)
     if subtest != "9b":
         print(
             f"Sub-test {subtest} is spec'd but not implemented. "
-            "Only 9b (call-through success) is currently supported. "
+            "9a (invocation rate) and 9b (call-through success) are supported. "
             "See docs/sme_spec_v8.md § Category 9 for the full plan."
         )
         return 2
@@ -2871,19 +3004,63 @@ def main(argv: list[str] | None = None) -> int:
     c9 = sub.add_parser(
         "cat9",
         help="Run Category 9 (harness integration — The Handshake). "
-        "Current scope: sub-test 9b (call-through success). Probes each "
-        "declared harness surface to verify external callers can actually "
-        "reach the memory system. Other sub-tests (9a, 9c–9g) are spec'd "
-        "but need a real model runtime — see docs/sme_spec_v8.md.",
+        "9b (default) probes each declared harness surface to verify "
+        "external callers can reach the memory system. 9a hands a model the "
+        "memory tool and measures whether it invokes it (mock runner by "
+        "default; --runner ollama for a free local model). 9c–9g are "
+        "spec'd — see docs/sme_spec_v8.md.",
     )
     c9.add_argument("--adapter", required=True)
     _add_db_or_api_args(c9)
     c9.add_argument(
         "--subtest",
         default="9b",
-        choices=["9b"],
-        help="Which Cat 9 sub-test to run (default: 9b call-through success). "
-        "9a, 9c–9g are spec'd but not implemented.",
+        choices=["9a", "9b"],
+        help="Which Cat 9 sub-test to run (default: 9b call-through success; "
+        "9a invocation rate needs --questions).",
+    )
+    c9.add_argument(
+        "--questions", metavar="YAML", help="9a: corpus questions.yaml to ask"
+    )
+    c9.add_argument("--limit", type=int, default=None, help="9a: cap the questions")
+    c9.add_argument(
+        "--runner",
+        default="mock",
+        choices=["mock", "ollama", "anthropic"],
+        help="9a: model runner (default mock: no model, no cost; ollama: a "
+        "local model, no API cost; anthropic: spends API credit and needs "
+        "--confirm-cost)",
+    )
+    c9.add_argument("--model", default=None, help="9a: model id for the runner")
+    c9.add_argument(
+        "--invocation-mode",
+        default="auto",
+        choices=["auto", "forced"],
+        help="9a: auto lets the model choose (what 9a measures); forced makes "
+        "the first turn call the tool",
+    )
+    c9.add_argument("--max-turns", type=int, default=6, help="9a: tool-loop cap per question")
+    c9.add_argument(
+        "--mock-mode",
+        default="always",
+        choices=["always", "never", "hop_threshold"],
+        help="9a mock runner policy",
+    )
+    c9.add_argument(
+        "--max-hops", type=int, default=2, help="9a mock hop_threshold: deepest hop it invokes on"
+    )
+    c9.add_argument("--ollama-url", default=None, help="9a ollama base URL")
+    c9.add_argument(
+        "--tool",
+        default="manifest",
+        choices=["manifest", "search"],
+        help="9a: the adapter's declared harness manifest, or one search tool "
+        "over the adapter's query() (the same surface for every adapter)",
+    )
+    c9.add_argument(
+        "--confirm-cost",
+        action="store_true",
+        help="9a: allow the anthropic runner to spend API credit",
     )
     c9.add_argument("--json", metavar="PATH", help="write full report as JSON")
     c9.set_defaults(func=cmd_cat9)

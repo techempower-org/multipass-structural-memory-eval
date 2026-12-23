@@ -528,7 +528,10 @@ def format_cat9a_report(result: Cat9aResult, *, source_label: str = "") -> str:
     if result.mean_latency_ms is not None:
         lines.append(f"  Turn latency: {result.mean_latency_ms:.0f} ms mean")
     if result.errored_questions:
-        lines.append(f"  Errored questions: {result.errored_questions} (counted as no-invoke)")
+        lines.append(
+            f"  Errored questions: {result.errored_questions} (a driver or API error "
+            "counts as no-invoke; a turn whose tool calls all failed still counts as invoked)"
+        )
     lines.append("")
 
     lines.append("  Reading:")

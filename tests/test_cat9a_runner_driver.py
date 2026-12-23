@@ -333,3 +333,138 @@ def test_cli_9b_is_still_the_default(monkeypatch):
     adapter = _FakeAdapter({}, manifest=[_tool()])
     _use_adapter(monkeypatch, adapter)
     assert cli.main(["cat9", "--adapter", "fake", "--db", "fake.db"]) == 0
+
+
+# --- review follow-ups (CodeRabbit on #275) -------------------------------
+
+
+class _AlwaysCallsOllama:
+    """A model that asks for the tool on every turn and never answers."""
+
+    def chat(self, model, messages, tools):
+        return {"message": {"content": "", "tool_calls": [
+            {"function": {"name": "memory_search", "arguments": {"query": "again"}}}]}}
+
+
+def test_ollama_turn_cap_exhaustion_is_a_turn_error():
+    trace = OllamaRunner(model="m", max_turns=2, client=_AlwaysCallsOllama()).run("q", [_tool()])
+    assert len(trace.tool_calls_attempted) == 2
+    assert trace.error == "no final answer after 2 turns"
+
+
+def test_anthropic_turn_cap_exhaustion_is_a_turn_error():
+    from sme.harness.runner import AnthropicRunner, _safe_tool_name
+
+    class _Block:
+        def __init__(self, **kw):
+            self.__dict__.update(kw)
+
+    class _Resp:
+        def __init__(self):
+            self.content = [_Block(type="tool_use", id="t1",
+                                   name=_safe_tool_name("memory_search"), input={"query": "x"})]
+            self.usage = None
+
+    class _Client:
+        class messages:  # noqa: N801 — mirrors the SDK attribute
+            @staticmethod
+            def create(**kwargs):
+                return _Resp()
+
+    trace = AnthropicRunner(model="m", max_turns=3, client=_Client()).run("q", [_tool()])
+    assert len(trace.tool_calls_attempted) == 3
+    assert trace.error == "no final answer after 3 turns"
+
+
+def test_a_model_that_answers_within_the_cap_has_no_error():
+    client = _ScriptedOllama([
+        {"message": {"content": "", "tool_calls": [
+            {"function": {"name": "memory_search", "arguments": {"query": "a"}}}]}},
+        {"message": {"content": "done", "tool_calls": []}},
+    ])
+    trace = OllamaRunner(model="m", max_turns=2, client=client).run("q", [_tool()])
+    assert trace.error is None
+
+
+def _failing_tool(fail_times: int):
+    state = {"n": 0}
+
+    def _execute(arguments: dict) -> str:
+        state["n"] += 1
+        if state["n"] <= fail_times:
+            raise RuntimeError("store unreachable")
+        return "note-a found"
+
+    return HarnessDescriptor(
+        name="memory_search", kind="tool_call",
+        probe_fn=lambda: ProbeResult(success=True), properties={"execute": _execute},
+    )
+
+
+def _calls_then_answers(n_calls: int):
+    call = {"message": {"content": "", "tool_calls": [
+        {"function": {"name": "memory_search", "arguments": {"query": "a"}}}]}}
+    return _ScriptedOllama([call] * n_calls + [{"message": {"content": "ok", "tool_calls": []}}])
+
+
+def test_all_tool_calls_failing_is_an_errored_but_invoked_question():
+    runner = OllamaRunner(model="m", client=_calls_then_answers(1))
+    res = run_cat9a(QUESTIONS[:1], runner_driver(runner, [_failing_tool(5)]), orchestrator="m")
+    r = res.readings[0]
+    assert r.outcome.invoked
+    assert r.outcome.error.startswith("tool call failed:")
+    assert "store unreachable" in r.outcome.error
+    assert res.errored_questions == 1
+
+
+def test_a_retry_that_succeeds_is_not_errored():
+    runner = OllamaRunner(model="m", client=_calls_then_answers(2))
+    out = runner_driver(runner, [_failing_tool(1)])("q")
+    assert out.tool_calls == 2
+    assert out.error is None
+    assert "note-a" in out.context
+
+
+def test_a_runner_exception_keeps_its_turn_latency():
+    out = runner_driver(_Boom(), [_tool()])("q")
+    assert out.error == "RuntimeError: model went away"
+    assert out.latency_ms > 0
+
+
+class _QuestionOnlyAdapter(_FakeAdapter):
+    def query(self, question):  # no n_results, like some adapters
+        return super().query(question)
+
+
+def test_search_tool_works_with_an_adapter_without_n_results():
+    adapter = _QuestionOnlyAdapter({"answer": "note-a says hi"})
+    text = search_descriptor(adapter).properties["execute"]({"query": "the answer"})
+    assert text == "note-a says hi"
+
+
+@pytest.mark.parametrize("flag,value", [
+    ("--max-turns", "0"), ("--max-turns", "-1"), ("--limit", "0"), ("--limit", "-3"),
+])
+def test_cli_9a_rejects_counts_below_one(monkeypatch, questions_yaml, flag, value):
+    def _no_adapter(args):
+        raise AssertionError("argparse should refuse before any adapter opens")
+
+    monkeypatch.setattr(cli, "_load_adapter_from_args", _no_adapter)
+    with pytest.raises(SystemExit) as exc:
+        cli.main([
+            "cat9", "--adapter", "fake", "--db", "fake.db", "--subtest", "9a",
+            "--questions", str(questions_yaml), flag, value,
+        ])
+    assert exc.value.code == 2
+
+
+def test_cli_9a_limit_one_runs_one_question(monkeypatch, tmp_path, questions_yaml):
+    _use_adapter(monkeypatch, _FakeAdapter({"answer": "note-a"}))
+    out = tmp_path / "out.json"
+    rc = cli.main([
+        "cat9", "--adapter", "fake", "--db", "fake.db", "--subtest", "9a",
+        "--questions", str(questions_yaml), "--tool", "search", "--limit", "1",
+        "--json", str(out),
+    ])
+    assert rc == 0
+    assert json.loads(out.read_text())["total_questions"] == 1

@@ -1663,13 +1663,21 @@ def cmd_cat2c(args: argparse.Namespace) -> int:
     return 0
 
 
+def _positive_int(value: str) -> int:
+    """argparse type: an integer of at least 1."""
+    n = int(value)
+    if n < 1:
+        raise argparse.ArgumentTypeError(f"must be at least 1, got {n}")
+    return n
+
+
 def _cat9a_runner(args: argparse.Namespace, questions: list[dict]):
     """Build the 9a model runner named by ``--runner``."""
     from sme.harness.runner import AnthropicRunner, MockRunner, OllamaRunner
 
     kind = getattr(args, "runner", "mock") or "mock"
     mode = getattr(args, "invocation_mode", "auto") or "auto"
-    max_turns = getattr(args, "max_turns", 6) or 6
+    max_turns = getattr(args, "max_turns", 6)
     if kind == "mock":
         hops = {q.get("text", ""): int(q.get("min_hops", 1) or 1) for q in questions}
         return MockRunner(
@@ -1711,7 +1719,7 @@ def _cmd_cat9a(args: argparse.Namespace) -> int:
         return 2
     qdoc = yaml.safe_load(Path(args.questions).read_text()) or {}
     questions = list(qdoc.get("questions", []) or [])
-    if getattr(args, "limit", None):
+    if getattr(args, "limit", None) is not None:
         questions = questions[: args.limit]
     if not questions:
         print(f"No questions in {args.questions}.")
@@ -1719,7 +1727,7 @@ def _cmd_cat9a(args: argparse.Namespace) -> int:
 
     kind = getattr(args, "runner", "mock") or "mock"
     if kind == "anthropic" and not getattr(args, "confirm_cost", False):
-        max_turns = getattr(args, "max_turns", 6) or 6
+        max_turns = getattr(args, "max_turns", 6)
         print(
             f"The anthropic runner spends API credit: {len(questions)} questions, "
             f"up to {max_turns} model calls each. Re-run with --confirm-cost "
@@ -3022,7 +3030,7 @@ def main(argv: list[str] | None = None) -> int:
     c9.add_argument(
         "--questions", metavar="YAML", help="9a: corpus questions.yaml to ask"
     )
-    c9.add_argument("--limit", type=int, default=None, help="9a: cap the questions")
+    c9.add_argument("--limit", type=_positive_int, default=None, help="9a: cap the questions")
     c9.add_argument(
         "--runner",
         default="mock",
@@ -3039,7 +3047,9 @@ def main(argv: list[str] | None = None) -> int:
         help="9a: auto lets the model choose (what 9a measures); forced makes "
         "the first turn call the tool",
     )
-    c9.add_argument("--max-turns", type=int, default=6, help="9a: tool-loop cap per question")
+    c9.add_argument(
+        "--max-turns", type=_positive_int, default=6, help="9a: tool-loop cap per question"
+    )
     c9.add_argument(
         "--mock-mode",
         default="always",

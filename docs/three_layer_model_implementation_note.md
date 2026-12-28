@@ -114,7 +114,7 @@ Tests marked `@pytest.mark.slow` validate that the rubric produces scores within
 | `sme/eval/faithfulness.py` | New — Layer 3 faithfulness rubric |
 | `sme/eval/answer_relevancy.py` | New — Layer 3 relevancy rubric |
 | `sme/eval/niah.py` | New — synthetic NIAH runner |
-| `sme/corpora/locomo_loader.py` | New — LOCOMO dataset loader |
+| `sme/corpora/locomo/` | LOCOMO dataset loader (the flat `locomo_loader.py` first planned here was removed in favour of this package) |
 | `sme/cli.py` | Added `--offline`, `--eval-generative`, wired overlays into retrieve output |
 | `pyproject.toml` | Registered `slow` pytest marker |
 

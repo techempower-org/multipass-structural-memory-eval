@@ -213,6 +213,7 @@ def test_cat2c_end_to_end_stdout_is_the_same_report_as_the_file(tmp_path, capsys
     assert out == path.read_text() + ("" if path.read_text().endswith("\n") else "\n")
     assert json.loads(out)  # one document
     assert err.strip()  # the scorecard text went to stderr
+    assert "JSON report written to stdout" in err and "sme-eval-json-" not in err  # not the deleted temporary file
 
 
 # ── review round 1 (bot review at 736b5f0) ──────────────────────────
@@ -267,9 +268,72 @@ def test_a_report_that_cannot_be_read_back_is_an_envelope(capsys):
 def test_a_usage_error_is_argparse_own_and_prints_no_json(capsys):
     # the guarantees start after the parse: a value outside its choices is argparse's exit 2, stdout empty
     with pytest.raises(SystemExit) as e:
-        cli.main(["cat9", *_dummy_args("cat9"), "--subtest", "9a", "--json"])
+        cli.main(["cat9", *_dummy_args("cat9"), "--subtest", "no-such-subtest", "--json"])
     out, err = capsys.readouterr()
     assert e.value.code == 2 and out == "" and "invalid choice" in err
+
+
+# ── review round 2 (bot review at a182fce) ──────────────────────────
+
+
+@pytest.mark.parametrize("verb", sorted(NATIVE))
+def test_the_temporary_report_is_never_named(verb, capsys):
+    # it is deleted before the command returns, so "JSON report written to /tmp/..." would name a file that is gone
+    seen = []
+
+    def handler(args):
+        args.json.write_text("{}")
+        seen.append(str(args.json))
+        print(f"\nJSON report written to {args.json}")
+        return 0
+
+    handler.__name__ = _handler_name(verb)
+    with patch.object(cli, _handler_name(verb), handler):
+        assert cli.main([verb, *_dummy_args(verb), "--json"]) == 0
+    out, err = capsys.readouterr()
+    assert json.loads(out) == {} and seen[0] not in err
+    assert err == "\nJSON report written to stdout\n"
+
+
+def test_the_temporary_report_is_not_named_in_an_envelope(capsys):
+    def handler(args):
+        print(f"cannot write {args.json}")
+        return 2
+
+    handler.__name__ = "cmd_cat6"
+    with patch.object(cli, "cmd_cat6", handler):
+        assert cli.main(["cat6", *_dummy_args("cat6"), "--json"]) == 2
+    assert json.loads(capsys.readouterr().out)["output"] == ["cannot write stdout"]
+
+
+def test_a_json_path_is_still_named(tmp_path, capsys):
+    path = tmp_path / "r.json"
+
+    def handler(args):
+        print(f"JSON report written to {args.json}")
+        return 0
+
+    handler.__name__ = "cmd_cat6"
+    with patch.object(cli, "cmd_cat6", handler):
+        cli.main(["cat6", *_dummy_args("cat6"), "--json", str(path)])
+    assert capsys.readouterr().out == f"JSON report written to {path}\n"
+
+
+@pytest.mark.parametrize("verb", ["cat3", "compile-wiki"])
+def test_an_interrupt_is_one_envelope_and_exit_130(verb, capsys):
+    def handler(args):
+        print("started")
+        raise KeyboardInterrupt
+
+    handler.__name__ = _handler_name(verb)
+    with patch.object(cli, _handler_name(verb), handler):
+        rc = cli.main([verb, *_dummy_args(verb), "--json"])
+    out, err = capsys.readouterr()
+    assert rc == 130  # what a shell reports for a Python program stopped by Ctrl-C
+    assert json.loads(out) == {
+        "command": verb, "ok": False, "exit_code": 130, "output": ["started"], "error": "KeyboardInterrupt",
+    }  # fmt: skip
+    assert "Traceback" in err
 
 
 if __name__ == "__main__":

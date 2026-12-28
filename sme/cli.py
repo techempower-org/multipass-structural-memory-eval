@@ -2455,8 +2455,8 @@ def cmd_longmem(args: argparse.Namespace) -> int:
 # verb's human text goes to stderr. A verb that prints text only (_JSON_ENVELOPE) answers --json with one envelope:
 # {"command", "ok", "exit_code", "output": [its text lines]}. A native verb that ends without writing a report (a
 # refusal, an error) answers with the envelope too, so stdout always holds exactly one JSON document. The exit code is
-# the verb's own, never changed; an exception becomes an envelope with "error" and exit 1 (Python's own exit for an
-# uncaught exception), its traceback on stderr. tests/test_cli_json_every_verb.py fails when a verb is added to the
+# the verb's own, never changed; an exception in the verb becomes an envelope with "error" and exit 1 (Python's own exit
+# for an uncaught exception; 130 for Ctrl-C, as a shell reports it), its traceback on stderr. tests/test_cli_json_every_verb.py fails when a verb is added to the
 # parser without being put in one of these two sets.
 _JSON_STDOUT = "-"
 _JSON_NATIVE = frozenset({
@@ -2474,17 +2474,22 @@ def _json_stdout_only(value: str) -> str:
 
 
 class _TextToStderr(io.TextIOBase):
-    """The verb's human text in JSON mode: on stderr as it is printed, and kept for an envelope."""
+    """The verb's human text in JSON mode: on stderr as it is printed, and kept for an envelope. ``report``, the
+    temporary file a verb names as the report it wrote, reads "stdout": that is where the report goes, and the file is
+    gone when the command returns."""
 
     def __init__(self) -> None:
         self._kept = io.StringIO()
+        self.report: Path | None = None
 
     def writable(self) -> bool:
         return True
 
     def write(self, text: str) -> int:
-        sys.stderr.write(text)
-        return self._kept.write(text)
+        shown = text if self.report is None else text.replace(str(self.report), "stdout")
+        sys.stderr.write(shown)
+        self._kept.write(shown)
+        return len(text)
 
     def flush(self) -> None:
         sys.stderr.flush()
@@ -2510,6 +2515,7 @@ def _run_json_to_stdout(args: argparse.Namespace) -> int:
             report = Path(tmp) / "report.json"
             if args.command in _JSON_NATIVE:
                 args.json = report  # the verb writes its report here, exactly as it writes --json PATH
+                text.report = report
             with contextlib.redirect_stdout(text):
                 try:
                     rc = args.func(args)
@@ -2523,6 +2529,10 @@ def _run_json_to_stdout(args: argparse.Namespace) -> int:
                     traceback.print_exc()
                     error = f"{type(e).__name__}: {e}"
                     rc = 1
+                except KeyboardInterrupt:
+                    traceback.print_exc()
+                    error = "KeyboardInterrupt"
+                    rc = 130
             rc = 0 if rc is None else rc
             if args.command in _JSON_NATIVE and error is None and report.is_file():
                 doc = report.read_text()

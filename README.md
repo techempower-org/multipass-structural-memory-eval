@@ -122,6 +122,23 @@ the documentation and code.
 [onboarding guide](docs/ideas.md#quickstart-your-first-diagnostic-run).
 Need the spec? Start at [docs/sme_spec_v8.md](docs/sme_spec_v8.md).
 
+**Machine-readable output.** Every `sme-eval` verb takes `--json`:
+
+- `--json PATH` writes the verb's full report to `PATH` and prints the human report on stdout, as before.
+- `--json` with no PATH, or `--json -`, prints that same report as the only thing on stdout (one JSON document), and
+  the human report goes to stderr: `sme-eval cat3 --adapter flat ... --json | jq .`
+- `compile-wiki` prints text only, so its `--json` (no PATH) prints one envelope:
+  `{"command", "ok", "exit_code", "output": [lines]}`. So does a verb that stops before writing its report (an error,
+  a refusal), so in this mode stdout holds exactly one JSON document.
+- These guarantees start once the arguments parse: a usage error (an unknown option, a value outside its choices) is
+  argparse's own message on stderr and exit 2, with nothing on stdout.
+- The exit code is the verb's own in every mode (for example `cat9`: 0 healthy, 1 a failed probe, 2 an empty
+  manifest). With `--json` and no PATH, an exception in the verb is an envelope with `"error"` and exit 1 (130 for
+  Ctrl-C), its traceback on stderr; with `--json PATH` or no `--json`, an exception is Python's own traceback and
+  exit 1, as before.
+- If the verb finishes and its report then cannot be read back, the envelope has `"error"` and the exit code stays the
+  verb's own, so `"ok": false` can come with `"exit_code": 0`: read the envelope's `ok`, not the exit code alone.
+
 ## Corpora
 
 SME ships two evaluation corpora and supports loading a third
